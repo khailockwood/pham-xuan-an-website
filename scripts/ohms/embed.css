@@ -1,9 +1,38 @@
-/* Injected into every baked OHMS Viewer page (scripts/ohms/build-viewer.mjs).
-   Small, non-destructive tweaks for showing the real viewer inside an <iframe>
-   on the Phạm Xuân Ẩn site. The viewer's own CSS is left fully intact. */
+/* Injected into every baked OHMS Viewer page (scripts/ohms/build-viewer.mjs),
+   after the viewer's own stylesheets, and copied to
+   public/ohms-viewer/ohms-embed.css. It re-skins the stock viewer in the
+   site's tokens so the frame reads as part of the archive: the cool paper
+   ground, ink text, pine for the active state, IBM Plex Sans for the
+   interface and Newsreader for the title, square or 2px corners, no
+   gradients, no shadows, no blue. Behaviour and layout are untouched.
+
+   Colours mirror src/index.css. Keep the two in step. */
+@import url("https://fonts.googleapis.com/css2?family=Newsreader:opsz,wght@6..72,400;6..72,500&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400&display=swap");
+
+:root {
+  --pxa-paper: #f7f9f8;
+  --pxa-paper-2: #ecf0ee;
+  --pxa-ink: #151918;
+  --pxa-ink-soft: #2e3834;
+  --pxa-ink-muted: #585f5d;
+  --pxa-hairline: #d1d7d4;
+  --pxa-rule: #7a8580;
+  --pxa-pine: #00693e;
+  --pxa-pine-deep: #06371f;
+  --pxa-pine-pale: #bfe3cf;
+
+  /* The viewer's own variables (custom_default.css), re-pointed. */
+  --font-family: "IBM Plex Sans", system-ui, sans-serif;
+  --main-bg-color: var(--pxa-paper);
+  --main-text-color: var(--pxa-ink);
+  --link-color: var(--pxa-pine);
+  --line-color: var(--pxa-hairline);
+  --tab-active-color: var(--pxa-pine);
+  --tab-inactive-color: var(--pxa-paper-2);
+}
 
 /* The repository logo slot is configured empty for this install; an empty
-   <img src=""> otherwise renders a broken-image icon. Hide only when unset. */
+   <img src=""> otherwise renders a broken-image icon. */
 #headerimg[src=""],
 #headerimg:not([src]) {
   display: none !important;
@@ -14,4 +43,295 @@ html,
 body {
   height: auto;
   overflow-x: hidden;
+}
+
+html,
+body,
+.main-box,
+#main,
+#header,
+.left-side,
+.right-side {
+  background: var(--pxa-paper) !important;
+  color: var(--pxa-ink);
+}
+
+* {
+  font-family: var(--font-family);
+}
+
+/* No gradients, shadows or soft corners anywhere in the frame. */
+*,
+*::before,
+*::after {
+  background-image: none !important;
+  box-shadow: none !important;
+  text-shadow: none !important;
+}
+button,
+input,
+select,
+a,
+li,
+div,
+span,
+.ui-widget,
+.ui-widget-header,
+.ui-widget-content,
+.ui-state-default,
+.ui-corner-all,
+.ui-corner-top,
+.ui-corner-bottom {
+  border-radius: 0 !important;
+}
+.round-button,
+.toggle-sides,
+.vjs-play-progress,
+.vjs-volume-level,
+.vjs-slider-handle {
+  border-radius: 9999px !important; /* media controls stay round, as on the site */
+}
+
+/* Title and metadata */
+#header h1,
+.left-side h1 {
+  font-family: "Newsreader", Georgia, serif !important;
+  font-weight: 500;
+  letter-spacing: -0.01em;
+  color: var(--pxa-ink);
+}
+.left-side,
+.bottom-details,
+.bottom-details * {
+  color: var(--pxa-ink-soft);
+}
+.bottom-details h3,
+.bottom-details strong,
+.bottom-details b {
+  color: var(--pxa-ink);
+  font-weight: 500;
+}
+
+/* The pane divider: a hairline, not a navy bar. */
+.left-side {
+  border-right: 1px solid var(--pxa-hairline) !important;
+}
+#header {
+  border-bottom: 1px solid var(--pxa-hairline) !important;
+}
+
+/* Tabs: inactive on recessed grey with ink text, active in pine. */
+.ui-tabs .ui-tabs-nav,
+.ui-tabs .ui-tabs-nav li,
+.ui-widget-header {
+  background: transparent !important;
+  border-color: var(--pxa-rule) !important;
+}
+.ui-tabs .ui-tabs-nav li a,
+.tab-left-tab,
+.tab-right-tab {
+  color: var(--pxa-ink-soft) !important;
+  font-weight: 400;
+}
+.ui-tabs .ui-tabs-nav li.ui-tabs-active,
+.ui-tabs .ui-tabs-nav li.ui-state-active {
+  background: var(--pxa-pine) !important;
+  border-color: var(--pxa-pine) !important;
+}
+.ui-tabs .ui-tabs-nav li.ui-tabs-active a,
+.ui-tabs .ui-tabs-nav li.ui-state-active a {
+  color: var(--pxa-paper) !important;
+  font-weight: 500;
+}
+
+/* Index entries: hairline-ruled rows on the paper, like a register. */
+.ui-accordion .ui-accordion-header,
+.ui-state-default,
+.ui-widget-content .ui-state-default {
+  background: var(--pxa-paper) !important;
+  border: 0 !important;
+  border-bottom: 1px solid var(--pxa-hairline) !important;
+  color: var(--pxa-ink) !important;
+  font-weight: 500;
+}
+.ui-accordion .ui-accordion-header:hover,
+.ui-state-hover,
+.ui-widget-content .ui-state-hover {
+  background: var(--pxa-paper-2) !important;
+  color: var(--pxa-pine) !important;
+}
+.ui-accordion .ui-accordion-header.ui-state-active,
+.ui-state-active,
+.ui-widget-content .ui-state-active {
+  background: var(--pxa-paper-2) !important;
+  color: var(--pxa-ink) !important;
+  border-bottom-color: var(--pxa-rule) !important;
+}
+.ui-accordion .ui-accordion-content,
+.ui-widget-content {
+  background: var(--pxa-paper) !important;
+  border-color: var(--pxa-hairline) !important;
+  color: var(--pxa-ink-soft) !important;
+}
+.ui-state-highlight,
+.highlight,
+mark {
+  background: var(--pxa-pine-pale) !important;
+  color: var(--pxa-ink) !important;
+}
+
+/* Links and the viewer's buttons */
+a,
+a:visited,
+.segmentLink,
+.indexJumpLink {
+  color: var(--pxa-pine) !important;
+}
+a:hover {
+  color: var(--pxa-pine-deep) !important;
+}
+.search-button,
+.searchclear-button,
+.print-btn,
+.segmentLink,
+.ui-dialog.notes-dialog .dialog-footer #btnOk {
+  background: var(--pxa-pine) !important;
+  border: 1px solid var(--pxa-pine) !important;
+  color: var(--pxa-paper) !important;
+  border-radius: 2px !important;
+}
+.search-button:hover,
+.searchclear-button:hover,
+.print-btn:hover,
+.segmentLink:hover {
+  background: var(--pxa-pine-deep) !important;
+  border-color: var(--pxa-pine-deep) !important;
+  color: var(--pxa-paper) !important;
+}
+
+/* The search field: a real control, so the 3:1 control rule. */
+#search-form .search-content,
+#kw,
+input[type="text"],
+input[type="search"],
+select {
+  background: var(--pxa-paper) !important;
+  border: 1px solid var(--pxa-rule) !important;
+  color: var(--pxa-ink) !important;
+  border-radius: 2px !important;
+}
+#kw::placeholder {
+  color: var(--pxa-ink-muted);
+}
+
+/* Timecodes are machine values: the mono face, as on the site. */
+.timecode,
+.vjs-time-control {
+  font-family: "IBM Plex Mono", ui-monospace, monospace !important;
+}
+
+/* The audio bar */
+.video-js,
+.video-js .vjs-control-bar {
+  background: var(--pxa-pine-deep) !important;
+}
+.video-js .vjs-play-progress,
+.video-js .vjs-volume-level {
+  background: var(--pxa-pine-pale, #bfe3cf) !important;
+}
+
+/* Round media controls (rewind, side toggle) in ink, not navy. */
+.round-button,
+.toggle-sides {
+  background: var(--pxa-paper) !important;
+  border: 1px solid var(--pxa-rule) !important;
+  color: var(--pxa-ink) !important;
+}
+
+/* Keyword and entity badges: one neutral fill rather than five pastels. */
+.bdg-text,
+[class*="bdg-"] {
+  background: var(--pxa-paper-2) !important;
+  color: var(--pxa-ink) !important;
+  border: 1px solid var(--pxa-hairline) !important;
+}
+
+/* Focus: the site's two-layer ring. */
+:focus-visible {
+  outline: 2px solid var(--pxa-ink) !important;
+  outline-offset: 2px;
+  box-shadow: 0 0 0 5px var(--pxa-pine-pale, #bfe3cf) !important;
+}
+
+::selection {
+  background: var(--pxa-pine-pale);
+  color: var(--pxa-ink);
+}
+
+/* The Visualization menu reads as a tab like the others, not disabled. */
+.dropdown-toggle-tab .dropdown-toggle {
+  background: var(--pxa-paper-2) !important;
+  color: var(--pxa-ink-soft) !important;
+  border-color: var(--pxa-rule) !important;
+  opacity: 1 !important;
+}
+.dropdown-toggle-tab .dropdown-toggle.active {
+  background: var(--pxa-pine) !important;
+  color: var(--pxa-paper) !important;
+}
+.dropdown-menu,
+.dropdown-menu li,
+.dropdown-menu li a {
+  background: var(--pxa-paper) !important;
+  color: var(--pxa-ink) !important;
+  border-color: var(--pxa-hairline) !important;
+}
+
+.main-box .left-side .top-details {
+  border-bottom: 1px solid var(--pxa-hairline) !important;
+}
+#header h1,
+.left-side h1 {
+  line-height: 1.2;
+}
+
+/* Index rows: ink titles, pine on hover, hairline between. */
+.ui-accordion .ui-accordion-header {
+  border: 0 !important;
+  border-bottom: 1px solid var(--pxa-hairline) !important;
+  margin: 0 !important;
+}
+.ui-accordion .ui-accordion-header a,
+.ui-accordion .ui-accordion-header {
+  color: var(--pxa-ink) !important;
+}
+.ui-accordion .ui-accordion-header:hover a {
+  color: var(--pxa-pine) !important;
+}
+.ui-accordion,
+.ui-accordion .ui-accordion-content {
+  background: var(--pxa-paper) !important;
+}
+
+/* The side toggle ships as a navy PNG; tone it to ink. */
+.toggle-sides img {
+  filter: grayscale(1) brightness(0.6);
+}
+
+.ui-tabs .ui-tabs-panel,
+.tab-content,
+[id^="index-tab-"],
+[id^="about-tab-"] {
+  background: var(--pxa-paper) !important;
+}
+#kw.kw-empty {
+  color: var(--pxa-ink-muted) !important;
+}
+
+/* Stragglers the viewer sets in Arial. */
+#submit-btn,
+.search-button,
+.vjs-time-tooltip,
+.vjs-mouse-display {
+  font-family: "IBM Plex Sans", system-ui, sans-serif !important;
 }

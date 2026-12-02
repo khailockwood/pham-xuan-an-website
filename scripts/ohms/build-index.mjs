@@ -39,6 +39,9 @@ const HERE = path.dirname(fileURLToPath(import.meta.url));
 const ROOT = path.resolve(HERE, "..", "..");
 const XML_DIR = path.join(ROOT, "public", "ohms");
 const OUT = path.join(ROOT, "src", "content", "ohms-index.ts");
+/* The words of each passage, for search. Kept out of the JS bundle: the
+   Interviews page fetches it the first time a reader types in the search box. */
+const SEARCH_OUT = path.join(ROOT, "public", "ohms-search.json");
 
 /** Only the project's own exports. `sample-*.xml` are upstream test fixtures. */
 const XML_NAME = /^interview\d+\.xml$/;
@@ -81,6 +84,10 @@ function parseSegments(xml, id) {
       // so segment titles render in English; when the exports carry Vietnamese
       // here, consumers pick it up with no further change.
       titleAlt: field(block, "title_alt"),
+      // Search-only fields, written to SEARCH_OUT rather than the TS module.
+      transcript: field(block, "partial_transcript"),
+      synopsis: field(block, "synopsis"),
+      keywords: field(block, "keywords"),
     };
   });
 }
@@ -170,6 +177,14 @@ export const ohmsSegmentTotal = ${total};
 `;
 
   await fs.writeFile(OUT, out, "utf8");
+
+  /* Search file: one entry per indexed passage, keyed by the same ohmsXml path.
+     Field names are short because every byte is downloaded on first search. */
+  const search = {};
+  for (const e of entries)
+    search[e.key] = e.segments.map((s) => ({ t: s.time, h: s.title, p: s.transcript, s: s.synopsis, k: s.keywords }));
+  await fs.writeFile(SEARCH_OUT, JSON.stringify(search), "utf8");
+  log(`wrote ${path.relative(ROOT, SEARCH_OUT)}`);
   log(`wrote ${path.relative(ROOT, OUT)} — ${entries.length} exports, ${total} segments`);
 }
 

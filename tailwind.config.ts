@@ -66,14 +66,10 @@ export default {
              heads). Never on a light ground. */
           pale: "hsl(var(--pine-pale) / <alpha-value>)",
         },
-        gold: {
-          DEFAULT: "hsl(var(--gold) / <alpha-value>)",
-          bright: "hsl(var(--gold-bright) / <alpha-value>)",
-        },
       },
       /* `border-strong`: the rule weight for real control boundaries (inputs,
          filter chips, buttons). `border-border` stays the hairline that
-         separates records in a register — it is 1.39:1 and must not carry a
+         separates records in a register. It is 1.38:1 and must not carry a
          control edge on its own. Lives on borderColor only so it cannot leak
          into bg-/text- utilities. */
       borderColor: {
@@ -119,29 +115,7 @@ export default {
            superfamily as the sans and covers Vietnamese in full. */
         mono: ["IBM Plex Mono", "ui-monospace", "monospace"],
       },
-      keyframes: {
-        "accordion-down": {
-          from: {
-            height: "0",
-          },
-          to: {
-            height: "var(--radix-accordion-content-height)",
-          },
-        },
-        "accordion-up": {
-          from: {
-            height: "var(--radix-accordion-content-height)",
-          },
-          to: {
-            height: "0",
-          },
-        },
-      },
-      animation: {
-        "accordion-down": "accordion-down 0.2s ease-out",
-        "accordion-up": "accordion-up 0.2s ease-out",
-      },
     },
   },
-  plugins: [require("tailwindcss-animate"), require("@tailwindcss/typography")],
+  plugins: [],
 } satisfies Config;

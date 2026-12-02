@@ -103,7 +103,7 @@ export const citeNote: Bilingual = {
 
 /** How to cite one moment rather than a whole recording. */
 export const citeLinkNote: Bilingual = {
-  en: "Every indexed passage has a link of its own, under \"Direct segment link\" in the player, so a citation can point at the moment rather than the whole recording.",
+  en: "Every indexed passage has a link of its own, under \"Direct segment link\" in the player, so a citation can point to the exact moment.",
   // TODO: verify VI
   vi: "Mỗi đoạn được lập chỉ mục có đường dẫn riêng, ở mục \"Direct segment link\" trong trình phát, để trích dẫn có thể trỏ đúng thời điểm thay vì cả bản ghi.",
 };
@@ -143,8 +143,8 @@ export const pendingIndexLine = (n: { unindexed: number; total: number }): Bilin
 });
 
 /** Lead-in to the sample of real indexed segment titles shown under each voice.
- *  The titles themselves come from the OHMS exports and are English-only —
- *  `title_alt` is empty in every current export — so the label carries the
+ *  The titles themselves come from the OHMS exports and are English-only:
+ *  `title_alt` is empty in every current export, so the label carries the
  *  language and the titles are marked `lang="en"` rather than faked in VI. */
 export const indexedTopicsLabel: Bilingual = {
   en: "Indexed topics include",
@@ -192,4 +192,20 @@ export const passagesLabel = (count: number): Bilingual => ({
   en: `${count} indexed ${count === 1 ? "passage" : "passages"}`,
   // TODO: verify VI
   vi: `${count} đoạn được lập chỉ mục`,
+});
+
+/* ------------------------------------------------------------------------- *
+ * The Interviews page
+ * ------------------------------------------------------------------------- */
+
+export const interviewsDek: Bilingual = {
+  en: "Every recording in the archive, grouped by voice: Ẩn's own interviews first, then the people who knew him. Each bar shows where in a recording he comes up.",
+  // TODO: verify VI
+  vi: "Mọi bản ghi trong kho lưu trữ, xếp theo người kể: các cuộc phỏng vấn chính ông Ẩn trước, sau đó là những người từng quen biết ông. Mỗi thanh cho thấy ông được nhắc đến ở đâu trong bản ghi.",
+};
+
+export const resultCount = (n: number): Bilingual => ({
+  en: n === 1 ? "1 recording matches" : `${n} recordings match`,
+  // TODO: verify VI
+  vi: `${n} bản ghi phù hợp`,
 });

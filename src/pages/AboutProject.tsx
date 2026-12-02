@@ -63,7 +63,7 @@ const AboutProject = () => {
 
   const seconds = (hhmmss: string) => {
     const parts = hhmmss.split(":").map(Number);
-    if (parts.length !== 3 || parts.some(Number.isNaN)) return 0; // "—" when OHMS carries no duration
+    if (parts.length !== 3 || parts.some(Number.isNaN)) return 0; // no timecode when OHMS carries no duration
     return parts[0] * 3600 + parts[1] * 60 + parts[2];
   };
 
@@ -82,8 +82,8 @@ const AboutProject = () => {
   /** Topics shown per voice. Three fits a row without turning it into a list. */
   const TOPICS_PER_VOICE = 3;
 
-  /* Sampled round-robin — the first topic of each of a person's recordings,
-     then the second of each — rather than straight down the first recording.
+  /* Sampled round-robin: the first topic of each of a person's recordings,
+     then the second of each, rather than straight down the first recording.
      Morrow's first interview is entirely childhood and Dartmouth, so reading it
      in order would describe him as a student and never reach Vietnam. */
   const sampleTopics = (recordings: Interview[]): Topic[] => {
@@ -157,7 +157,7 @@ const AboutProject = () => {
           <p>{t(presentation)}</p>
           <Link
             to="/interviews"
-            className="inline-flex border-b border-gold pb-0.5 text-label text-pine"
+            className="inline-flex border-b border-pine pb-0.5 text-label text-pine"
           >
             {t({ en: "Browse the interviews", vi: "Duyệt các cuộc phỏng vấn" })}
           </Link>
@@ -174,7 +174,7 @@ const AboutProject = () => {
           OHMS index actually covers (derived from the exports, via
           `ohms-highlights`), with the topics linking into the recording at the
           point they begin. Segment titles come from the exports and are
-          English-only — `title_alt` is empty in every current export — so they
+          English-only (`title_alt` is empty in every current export), so they
           carry `lang="en"` and the labels around them stay bilingual. */}
       <section className="border-t border-border bg-paper-2">
         <div className="container py-section lg:py-section-lg">
@@ -218,7 +218,7 @@ const AboutProject = () => {
                             <Link
                               to={segmentHref(topic.slug, topic.time)}
                               lang="en"
-                              className="text-body text-ink-soft underline decoration-gold underline-offset-4 transition-colors hover:text-pine"
+                              className="text-body text-ink-soft underline decoration-pine underline-offset-4 transition-colors hover:text-pine"
                             >
                               {topic.title}
                             </Link>
@@ -249,7 +249,7 @@ const AboutProject = () => {
           <p className="prose-measure mt-4 text-body text-ink-soft">{t(partnersNote)}</p>
 
           <div className="mt-stack">
-            <Partners showRole />
+            <Partners />
           </div>
         </div>
       </section>
@@ -262,7 +262,7 @@ const AboutProject = () => {
             <p className="prose-measure mt-4 text-body text-ink-soft">{t(teamNote)}</p>
             <Link
               to="/contact"
-              className="mt-6 inline-flex border-b border-gold pb-0.5 text-label text-pine"
+              className="mt-6 inline-flex border-b border-pine pb-0.5 text-label text-pine"
             >
               {t({ en: "Get in touch", vi: "Liên hệ" })}
             </Link>
@@ -273,10 +273,7 @@ const AboutProject = () => {
               {t({ en: "How to cite", vi: "Cách trích dẫn" })}
             </h2>
             <p className="prose-measure mt-4 text-body text-ink-soft">{t(citeNote)}</p>
-            {/* A citation format is a machine-typed pattern, so it keeps the mono face. */}
-            <p className="mono-label mt-6 border-l-2 border-gold bg-paper p-gutter leading-relaxed text-ink-soft">
-              {t(cite)}
-            </p>
+            <p className="prose-measure mt-6 border-l border-strong pl-5 font-display text-lead text-ink">{t(cite)}</p>
           </div>
         </div>
       </section>

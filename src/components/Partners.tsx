@@ -2,9 +2,10 @@ import { useLanguage } from "@/contexts/LanguageContext";
 import { partners } from "@/content/project";
 import { cn } from "@/lib/utils";
 
-/** The three partner institutions, each linking out. Logos stay in full brand
- *  colour. `showRole` adds what each one contributes (the project page). */
-export const Partners = ({ showRole = false }: { showRole?: boolean }) => {
+/** The three partner institutions as three equal tiles, each linking out.
+ *  Logos stay in full brand colour. Kept as tiles at the owner's request
+ *  (December 2026), with no description of each partner's role. */
+export const Partners = () => {
   const { t } = useLanguage();
   return (
     <div className="grid border border-border sm:grid-cols-3">
@@ -29,10 +30,7 @@ export const Partners = ({ showRole = false }: { showRole?: boolean }) => {
           </div>
           <div className="mt-7 font-display text-lead leading-snug">{t(p.name)}</div>
           <div className="mt-1 text-label text-ink-muted">{t(p.sub)}</div>
-          {showRole && <p className="mt-4 text-body text-ink-soft">{t(p.role)}</p>}
-          <span className="mt-5 text-label text-pine transition-colors group-hover:text-pine-deep">
-            {p.go}
-          </span>
+          <span className="mt-5 text-label text-pine transition-colors group-hover:text-pine-deep">{p.go}</span>
         </a>
       ))}
     </div>

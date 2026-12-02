@@ -1,108 +1,114 @@
 import { useState } from "react";
-import { z } from "zod";
 import { useLanguage } from "@/contexts/LanguageContext";
 import { usePageTitle } from "@/hooks/use-page-title";
-import { ui } from "@/content/site";
+import { contactErrors, contactIntro, ui } from "@/content/site";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
-import { toast } from "@/hooks/use-toast";
 
-const schema = z.object({
-  name: z.string().trim().min(1).max(100),
-  email: z.string().trim().email().max(255),
-  subject: z.string().trim().min(1).max(150),
-  message: z.string().trim().min(1).max(2000),
-});
+type Field = "name" | "email" | "subject" | "message";
+type ErrorKey = keyof typeof contactErrors;
+
+/* Plain checks, each returning the key of its message in `contactErrors`, so
+   the error a reader sees is written in their language. The email test is
+   deliberately loose (something@something.something): the reader's own email
+   app is the real check. */
+const LIMITS: Record<Field, number> = { name: 100, email: 255, subject: 150, message: 2000 };
+const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
+const check = (form: Record<Field, string>): Partial<Record<Field, ErrorKey>> => {
+  const errors: Partial<Record<Field, ErrorKey>> = {};
+  for (const field of Object.keys(LIMITS) as Field[]) {
+    const value = form[field].trim();
+    if (!value) errors[field] = `${field}Missing` as ErrorKey;
+    else if (value.length > LIMITS[field]) errors[field] = `${field}Long` as ErrorKey;
+  }
+  if (!errors.email && !EMAIL.test(form.email.trim())) errors.email = "emailInvalid";
+  return errors;
+};
 
 const Contact = () => {
   const { t } = useLanguage();
   usePageTitle({ en: "Contact", vi: "Liên hệ" });
-  const [form, setForm] = useState({ name: "", email: "", subject: "", message: "" });
-  const [errors, setErrors] = useState<Record<string, string>>({});
+  const [form, setForm] = useState<Record<Field, string>>({ name: "", email: "", subject: "", message: "" });
+  const [errors, setErrors] = useState<Partial<Record<Field, ErrorKey>>>({});
+  const [sent, setSent] = useState(false);
 
   const onSubmit = (e: React.FormEvent) => {
     e.preventDefault();
-    const parsed = schema.safeParse(form);
-    if (!parsed.success) {
-      const fieldErrors: Record<string, string> = {};
-      for (const issue of parsed.error.issues) {
-        fieldErrors[issue.path[0] as string] = issue.message;
-      }
-      setErrors(fieldErrors);
+    const found = check(form);
+    if (Object.keys(found).length > 0) {
+      setErrors(found);
+      setSent(false);
       return;
     }
     setErrors({});
-    const body = `From: ${parsed.data.name} <${parsed.data.email}>\n\n${parsed.data.message}`;
+    const data = { name: form.name.trim(), email: form.email.trim(), subject: form.subject.trim(), message: form.message.trim() };
+    const body = `From: ${data.name} <${data.email}>\n\n${data.message}`;
     // TODO: confirm this mailbox exists and is monitored before launch.
-    window.location.href = `mailto:contact@phamxuananproject.org?subject=${encodeURIComponent(parsed.data.subject)}&body=${encodeURIComponent(body)}`;
-    toast({ title: t(ui.sent) });
+    window.location.href = `mailto:contact@phamxuananproject.org?subject=${encodeURIComponent(data.subject)}&body=${encodeURIComponent(body)}`;
+    setSent(true);
   };
 
+  const field = (key: Field) => ({
+    id: `contact-${key}`,
+    value: form[key],
+    "aria-invalid": errors[key] ? true : undefined,
+    "aria-describedby": errors[key] ? `contact-${key}-error` : undefined,
+    className: "border-strong bg-background",
+  });
+
   return (
-    <div className="container py-16 md:py-24 max-w-2xl">
-      <h1 className="font-display text-title mb-6">
-        {t({ en: "Contact", vi: "Liên hệ" })}
-      </h1>
-      <p className="prose-measure mb-10 text-ink-soft">
-        {t({
-          en: "We welcome inquiries from researchers, journalists, family members, and anyone with material to contribute.",
-          vi: "Chúng tôi hoan nghênh thư từ các nhà nghiên cứu, nhà báo, gia đình và bất kỳ ai có tư liệu muốn đóng góp.",
-        })}
-      </p>
+    <div className="container max-w-2xl py-section lg:py-section-lg">
+      <h1 className="font-display text-title">{t({ en: "Contact", vi: "Liên hệ" })}</h1>
+      <p className="prose-measure mb-10 mt-5 text-ink-soft">{t(contactIntro)}</p>
 
-      <form onSubmit={onSubmit} className="space-y-5">
-        <Field label={t(ui.name)} error={errors.name}>
+      <form onSubmit={onSubmit} noValidate className="space-y-5">
+        <Row id="contact-name" label={t(ui.name)} error={errors.name && t(contactErrors[errors.name])}>
+          <Input {...field("name")} autoComplete="name" onChange={(e) => setForm({ ...form, name: e.target.value })} />
+        </Row>
+        <Row id="contact-email" label={t(ui.email)} error={errors.email && t(contactErrors[errors.email])}>
           <Input
-            value={form.name}
-            onChange={(e) => setForm({ ...form, name: e.target.value })}
-            maxLength={100}
-            className="bg-background"
-          />
-        </Field>
-        <Field label={t(ui.email)} error={errors.email}>
-          <Input
+            {...field("email")}
             type="email"
-            value={form.email}
+            autoComplete="email"
             onChange={(e) => setForm({ ...form, email: e.target.value })}
-            maxLength={255}
-            className="bg-background"
           />
-        </Field>
-        <Field label={t(ui.subject)} error={errors.subject}>
-          <Input
-            value={form.subject}
-            onChange={(e) => setForm({ ...form, subject: e.target.value })}
-            maxLength={150}
-            className="bg-background"
-          />
-        </Field>
-        <Field label={t(ui.message)} error={errors.message}>
-          <Textarea
-            value={form.message}
-            onChange={(e) => setForm({ ...form, message: e.target.value })}
-            maxLength={2000}
-            rows={6}
-            className="bg-background"
-          />
-        </Field>
+        </Row>
+        <Row id="contact-subject" label={t(ui.subject)} error={errors.subject && t(contactErrors[errors.subject])}>
+          <Input {...field("subject")} onChange={(e) => setForm({ ...form, subject: e.target.value })} />
+        </Row>
+        <Row id="contact-message" label={t(ui.message)} error={errors.message && t(contactErrors[errors.message])}>
+          <Textarea {...field("message")} rows={6} onChange={(e) => setForm({ ...form, message: e.target.value })} />
+        </Row>
 
-        <button
-          type="submit"
-          className="bg-primary text-primary-foreground px-6 py-3 text-sm tracking-wide hover:bg-secondary transition-colors"
-        >
-          {t(ui.send)}
-        </button>
+        <div className="flex flex-wrap items-center gap-x-6 gap-y-3 pt-1">
+          <button
+            type="submit"
+            className="rounded-sm bg-pine px-6 py-3 text-label font-medium text-paper transition-colors hover:bg-pine-deep"
+          >
+            {t(ui.send)}
+          </button>
+          <p role="status" className="meta-label">
+            {sent ? t(ui.sent) : ""}
+          </p>
+        </div>
       </form>
     </div>
   );
 };
 
-const Field = ({ label, error, children }: { label: string; error?: string; children: React.ReactNode }) => (
-  <label className="block">
-    <span className="meta-label mb-2 block">{label}</span>
+const Row = ({ id, label, error, children }: { id: string; label: string; error?: string; children: React.ReactNode }) => (
+  <div>
+    <label htmlFor={id} className="meta-label mb-2 block">
+      {label}
+    </label>
     {children}
-    {error && <span className="mt-1 block text-label text-destructive">{error}</span>}
-  </label>
+    {error && (
+      <p id={`${id}-error`} className="mt-1.5 text-label text-destructive">
+        {error}
+      </p>
+    )}
+  </div>
 );
 
 export default Contact;

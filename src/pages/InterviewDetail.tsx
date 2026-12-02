@@ -3,11 +3,22 @@ import { Link, useLocation, useParams } from "react-router-dom";
 import { ArrowLeft, Download } from "lucide-react";
 import { useLanguage } from "@/contexts/LanguageContext";
 import { notFoundTitle, usePageTitle } from "@/hooks/use-page-title";
-import { interviews } from "@/content/interviews";
+import {
+  AN,
+  citationFor,
+  durationSeconds,
+  interviews,
+  lengthInWords,
+  recordedOn,
+  voiceNotes,
+} from "@/content/interviews";
+import { citeLinkNote } from "@/content/project";
+import { noIndexLine, passagesOf, timecode } from "@/content/passages";
 import { parseSegmentHash } from "@/lib/ohms-highlights";
 import { ui } from "@/content/site";
 import OhmsViewer from "@/components/OhmsViewer";
 import OhmsNativePlayer from "@/components/OhmsNativePlayer";
+import { PassageStrip } from "@/components/PassageStrip";
 import NotFound from "./NotFound";
 
 const InterviewDetail = () => {
@@ -16,11 +27,10 @@ const InterviewDetail = () => {
   const { t, lang } = useLanguage();
   const viewerRef = useRef<HTMLDivElement>(null);
 
-  /* Arriving on a `#segment<seconds>` link — from a topic listed on the
-     homepage, or from the "Direct segment link" the viewer itself hands out —
-     means the reader asked for one moment inside the recording, which sits
-     below the fold. Put it on screen. The seek itself happens inside the frame
-     (scripts/ohms/segment-link-shim.js); this only answers the click. */
+  /* Arriving on a `#segment<seconds>` link (from a passage strip, a topic on
+     the homepage, or the viewer's own "Direct segment link") means the reader
+     asked for one moment in the recording. Put the viewer on screen; the seek
+     itself happens inside the frame (scripts/ohms/segment-link-shim.js). */
   const segment = parseSegmentHash(hash);
   useEffect(() => {
     if (segment === undefined) return;
@@ -31,139 +41,130 @@ const InterviewDetail = () => {
   usePageTitle(iv ? iv.title : notFoundTitle);
   if (!iv) return <NotFound />;
 
-  const LANGUAGE_NAME: Record<string, { en: string; vi: string }> = {
-    en: { en: "English", vi: "tiếng Anh" },
-    vi: { en: "Vietnamese", vi: "tiếng Việt" },
-    fr: { en: "French", vi: "tiếng Pháp" },
-  };
-  const showOriginalNote = iv.originalLanguage !== lang && iv.originalLanguage !== "en";
+  const voice = iv.interviewee === AN ? iv.interviewer : iv.interviewee;
+  const relation = voiceNotes[voice]?.relation;
+  const length = durationSeconds(iv.duration);
+  const isVideo = /\.mp4$/i.test(iv.audio);
+  const indexed = passagesOf(iv).length > 0;
 
-  /* The primary experience is the real OHMS Viewer, baked to a static page from
-     this interview's XML (see scripts/ohms/build-viewer.mjs). Derive its path
-     from `ohmsXml`: /ohms/<id>.xml → /ohms-viewer/<id>.html. An explicit
-     `ohmsUrl` (e.g. an Aviary embed) still wins if one is ever set. */
+  /* The baked OHMS Viewer page for this export: /ohms/<id>.xml becomes
+     /ohms-viewer/<id>.html. An explicit `ohmsUrl` (e.g. an Aviary embed) wins.
+     A segment hash rides along to the baked page only; a third-party viewer
+     has its own deep-link syntax and no shim of ours. */
   const bakedViewer = iv.ohmsXml
     ? iv.ohmsXml.replace("/ohms/", "/ohms-viewer/").replace(/\.xml$/, ".html")
     : undefined;
-  /* A segment hash rides along to the framed page, where the shim reads it and
-     seeks. Only for the baked viewer: a third-party `ohmsUrl` (an Aviary embed,
-     say) has its own deep-link syntax and no shim of ours. */
-  const viewerUrl = iv.ohmsUrl ?? (bakedViewer && segment !== undefined
-    ? `${bakedViewer}#segment${segment}`
-    : bakedViewer);
+  const viewerUrl =
+    iv.ohmsUrl ?? (bakedViewer && segment !== undefined ? `${bakedViewer}#segment${segment}` : bakedViewer);
 
   return (
-    <article className="container py-16 md:py-24 max-w-4xl">
-      <Link
-        to="/interviews"
-        className="mb-8 inline-flex items-center gap-2 text-label text-ink-muted transition-colors hover:text-pine"
-      >
-        <ArrowLeft size={13} /> {t({ en: "Back to interviews", vi: "Quay lại phỏng vấn" })}
-      </Link>
+    <article className="container py-section lg:py-section-lg">
+      <div className="max-w-4xl">
+        <Link
+          to="/interviews"
+          className="mb-8 inline-flex items-center gap-2 text-label text-ink-muted transition-colors hover:text-pine"
+        >
+          <ArrowLeft size={13} aria-hidden /> {t({ en: "All interviews", vi: "Tất cả phỏng vấn" })}
+        </Link>
 
-      <h1 className="mb-6 font-display text-head leading-tight md:text-title">{t(iv.title)}</h1>
+        <h1 className="text-balance font-display text-head md:text-title">{t(iv.title)}</h1>
+        {relation && <p className="prose-measure mt-4 font-display text-lead text-ink-soft">{t(relation)}</p>}
 
-      <dl className="mb-10 grid grid-cols-2 gap-6 border-y border-border py-6 text-sm md:grid-cols-4">
-        <div>
-          <dt className="meta-label">{t(ui.interviewee)}</dt>
-          <dd className="mt-1.5 font-display text-lead leading-tight">{iv.interviewee}</dd>
-        </div>
-        <div>
-          <dt className="meta-label">{t(ui.interviewer)}</dt>
-          <dd className="mt-1.5 font-display text-lead leading-tight">{iv.interviewer}</dd>
-        </div>
-        <div>
-          <dt className="meta-label">{t(ui.date)}</dt>
-          <dd className="mt-1.5 font-display text-lead leading-tight">
-            {iv.dateDisplay ??
-              new Date(iv.date).toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" })}
-          </dd>
-        </div>
-        <div>
-          <dt className="meta-label">{t(ui.duration)}</dt>
-          <dd className="mt-1.5 font-display text-lead leading-tight tabular-nums">{iv.duration}</dd>
-        </div>
-      </dl>
+        <dl className="mt-8 grid grid-cols-2 gap-x-6 gap-y-5 border-y border-border py-6 md:grid-cols-4">
+          <div>
+            <dt className="meta-label">{t(ui.interviewee)}</dt>
+            <dd className="mt-1 font-display text-lead leading-tight">{iv.interviewee}</dd>
+          </div>
+          <div>
+            <dt className="meta-label">{t(ui.interviewer)}</dt>
+            <dd className="mt-1 font-display text-lead leading-tight">{iv.interviewer}</dd>
+          </div>
+          <div>
+            <dt className="meta-label">{t(ui.date)}</dt>
+            <dd className="mt-1 font-display text-lead leading-tight">{t(recordedOn(iv))}</dd>
+          </div>
+          <div>
+            <dt className="meta-label">{t(ui.duration)}</dt>
+            <dd className="mt-1 font-display text-lead leading-tight tabular-nums">{t(lengthInWords(length))}</dd>
+            <dd className="mt-1.5">
+              <a
+                href={iv.audio}
+                download
+                className="inline-flex items-center gap-1.5 text-label text-pine transition-colors hover:text-pine-deep"
+              >
+                <Download size={13} aria-hidden /> {t(ui.download)}
+              </a>
+            </dd>
+          </div>
+        </dl>
+      </div>
 
-      <p className="prose-measure mb-10 text-ink-soft">
-        {t(iv.summary)}
-      </p>
+      {/* The recording at a glance: its passages, to its own length, each a
+          link that seeks the viewer below. */}
+      <section aria-labelledby="passages" className="mt-stack">
+        <div className="mb-4 flex flex-wrap items-baseline justify-between gap-x-6 gap-y-1">
+          <h2 id="passages" className="font-display text-sub">
+            {t({ en: "Passages in this recording", vi: "Các đoạn trong bản ghi này" })}
+          </h2>
+          {indexed && (
+            <p className="meta-label">
+              {t({
+                en: "Filled passages concern Ẩn. Select one to play from there.",
+                // TODO: verify VI
+                vi: "Các đoạn tô màu liên quan đến ông Ẩn. Chọn một đoạn để nghe từ đó.",
+              })}
+            </p>
+          )}
+        </div>
+        {indexed ? (
+          <>
+            <PassageStrip iv={iv} size="page" />
+            <div aria-hidden className="mt-1 flex justify-between">
+              <span className="mono-label text-ink-muted">{timecode(0)}</span>
+              <span className="mono-label text-ink-muted">{timecode(length)}</span>
+            </div>
+          </>
+        ) : (
+          <p className="prose-measure text-ink-soft">{t(noIndexLine)}</p>
+        )}
+      </section>
 
-      {/* Primary experience: the synchronized OHMS interview, in order of
-          preference — (1) the real OHMS Viewer, either an explicit hosted URL or
-          the static page baked from this interview's XML; (2) the native
-          in-browser player as a fallback; (3) the placeholder. The local audio +
-          transcript below remain available in every case. */}
       {viewerUrl ? (
-        /* The OHMS Viewer only lays its media+index and transcript out as two
-           side-by-side panes above ~992px wide; inside the article's reading
-           column (max-w-4xl) it fell under that and rendered its stacked
-           "mobile" form. Break it out to (near) full-viewport width — capped and
-           padded — so the desktop two-pane layout shows. `overflow-x-clip` on the
-           Layout root keeps the 100vw breakout from adding a horizontal scrollbar.
-           The native-player fallback and placeholder below stay in the column. */
-        <div ref={viewerRef} className="mb-12 ml-[calc(50%-50vw)] w-screen max-w-[100vw] scroll-mt-6">
+        /* The OHMS Viewer lays out media + index side by side only above about
+           992px; inside a reading column it falls to its stacked mobile form.
+           So the frame breaks out to near full viewport width (capped), and
+           `overflow-x-clip` on the Layout root keeps 100vw from adding a
+           horizontal scrollbar. */
+        <div ref={viewerRef} className="ml-[calc(50%-50vw)] mt-stack w-screen max-w-[100vw] scroll-mt-20">
           <div className="mx-auto w-full max-w-[1760px] px-3 sm:px-4 lg:px-6">
-            <OhmsViewer url={viewerUrl} title={t(iv.title)} heightClass="h-[clamp(680px,88vh,1160px)]" />
+            <OhmsViewer
+              url={viewerUrl}
+              title={t(iv.title)}
+              media={isVideo ? "video" : "audio"}
+              heightClass="h-[clamp(680px,88vh,1160px)]"
+            />
           </div>
         </div>
       ) : iv.ohmsXml ? (
-        <div className="mb-12">
+        <div ref={viewerRef} className="mt-stack">
           <OhmsNativePlayer src={iv.ohmsXml} title={t(iv.title)} />
         </div>
       ) : (
-        <div className="mb-12">
-          <OhmsViewer title={t(iv.title)} />
+        <div ref={viewerRef} className="mt-stack">
+          <OhmsViewer title={t(iv.title)} media={isVideo ? "video" : "audio"} />
         </div>
       )}
 
-      <h2 className="mb-3 font-display text-sub">
-        {iv.ohmsUrl || iv.ohmsXml
-          ? t({ en: "Audio (download)", vi: "Âm thanh (tải về)" })
-          : t({ en: "Listen", vi: "Nghe" })}
-      </h2>
-      <div className="mb-12 border border-border bg-card p-5">
-        <audio controls preload="metadata" src={iv.audio} className="w-full">
-          {t({ en: "Your browser does not support audio playback.", vi: "Trình duyệt không hỗ trợ phát âm thanh." })}
-        </audio>
-        <a
-          href={iv.audio}
-          download
-          className="mt-3.5 inline-flex items-center gap-2 text-label text-ink-muted transition-colors hover:text-pine"
-        >
-          <Download size={12} /> {t(ui.download)}
-        </a>
-      </div>
-
-      <h2 className="mb-2 font-display text-sub">{t(ui.transcript)}</h2>
-      {showOriginalNote && (
-        <p className="mb-6 text-label text-ink-muted">
-          {t({
-            en: `This interview was recorded in ${LANGUAGE_NAME[iv.originalLanguage].en}. The transcript below is a translation.`,
-            vi: `Cuộc phỏng vấn này được ghi bằng ${LANGUAGE_NAME[iv.originalLanguage].vi}. Bản ghi dưới đây là bản dịch.`,
-          })}
-        </p>
-      )}
-
-      <div className="border-t border-border">
-        {iv.transcript.map((seg, i) => (
-          <div
-            key={i}
-            className="grid grid-cols-[64px_1fr] gap-4 border-b border-border py-5 text-sm md:grid-cols-[80px_150px_1fr]"
-          >
-            <div className="mono-label pt-1 tabular-nums text-pine">{seg.timestamp}</div>
-            <div className="meta-label hidden pt-1 md:block">
-              {seg.speaker}
-            </div>
-            <div className="prose-measure text-ink-soft">
-              <span className="meta-label mb-1.5 block md:hidden">
-                {seg.speaker}
-              </span>
-              {t(seg.text)}
-            </div>
-          </div>
-        ))}
-      </div>
+      {/* The citation, filled in for this recording. */}
+      <section aria-labelledby="cite" className="mt-section grid gap-6 lg:grid-cols-[5fr_7fr] lg:gap-12">
+        <h2 id="cite" className="font-display text-head">
+          {t({ en: "Cite this recording", vi: "Trích dẫn bản ghi này" })}
+        </h2>
+        <div className="prose-measure space-y-5 text-ink-soft">
+          <p className="select-all border-l border-strong pl-5 font-display text-lead text-ink">{citationFor(iv, lang)}</p>
+          <p>{t(citeLinkNote)}</p>
+        </div>
+      </section>
     </article>
   );
 };

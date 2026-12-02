@@ -2,7 +2,7 @@ import { Link } from "react-router-dom";
 import { useLanguage } from "@/contexts/LanguageContext";
 import { notFoundTitle, usePageTitle } from "@/hooks/use-page-title";
 
-/* An empty screen is an invitation to act, not an apology. No "Oops" — say what
+/* An empty screen is an invitation to act, not an apology. No "Oops"; say what
    happened and give the reader the two places worth going. */
 const NotFound = () => {
   const { t } = useLanguage();
@@ -26,7 +26,7 @@ const NotFound = () => {
         >
           {t({ en: "Go to the interviews", vi: "Đến phần phỏng vấn" })}
         </Link>
-        <Link to="/" className="border-b border-gold pb-0.5 text-label text-pine">
+        <Link to="/" className="border-b border-pine pb-0.5 text-label text-pine">
           {t({ en: "Back to the home page", vi: "Về trang chủ" })}
         </Link>
       </div>
