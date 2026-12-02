@@ -5,15 +5,14 @@ import { useLanguage } from "@/contexts/LanguageContext";
 import { usePageTitle } from "@/hooks/use-page-title";
 import { interviews, voices, voiceNotes, type Voice } from "@/content/interviews";
 import { cite, citeLinkNote, citeNote, partners } from "@/content/project";
-import { doubleRecord, recordHeads } from "@/content/bio";
 import { sources } from "@/content/bibliography";
 import { segmentCountOf, segmentHref } from "@/lib/ohms-highlights";
-import { cn } from "@/lib/utils";
 
-/* The homepage: the footage and his name fill the first screen; below it the
-   testimony and the written record sit side by side at equal width, then the
-   double record, how to cite, and who made the archive. The subject is the
-   man, not any one recording, so no voice or pillar is set above another. */
+/* The homepage leads readers into the two records. The footage and his name
+   open it; directly under them, still on the first screen, two equal doorways
+   go to the interviews and to the bibliography. Below, a short register of
+   each record, then how to cite and who made the archive. The double record
+   lives on the biography page. No voice or record is set above another. */
 
 /* The footage: a silent 26-second loop cut from McMorris part 2, starting at
    16:26, with its first frame as the poster. Both live in public/media/. */
@@ -36,19 +35,10 @@ const knewHim = byName.filter((v) => !v.withAn);
 
 const passageCount = interviews.reduce((n, iv) => n + segmentCountOf(iv), 0);
 
-/** A gallery's heading block: the name of the room, and its wall text. */
-const GalleryHead = ({ id, title, children, onDark = false }: { id: string; title: string; children: string; onDark?: boolean }) => (
-  <div className="mb-stack grid gap-x-12 gap-y-4 lg:grid-cols-[5fr_7fr] lg:items-end">
-    {/* Template strings, not cn(): tailwind-merge reads the custom size ranks
-        (text-title, text-lead) as colours and drops them beside text-paper. */}
-    <h2 id={id} className={`font-display text-title font-normal ${onDark ? "text-paper" : ""}`}>
-      {title}
-    </h2>
-    <p className={`max-w-[36em] text-pretty font-display text-lead ${onDark ? "text-pine-pale" : "text-ink-soft"}`}>
-      {children}
-    </p>
-  </div>
-);
+/** Most recent first is a ranking, so the homepage lists the first few by
+ *  year of publication, oldest first, and counts the rest. */
+const SHOWN_SOURCES = 5;
+const sourcesByYear = [...sources].sort((x, y) => Number(x.year || 9999) - Number(y.year || 9999));
 
 const Index = () => {
   const { t } = useLanguage();
@@ -73,8 +63,10 @@ const Index = () => {
 
   return (
     <>
-      {/* ---------- The first screen: the footage, his name, and little else ----------
-          The footage fills the first screen; the doorways wait below it. Greyscale
+      {/* ---------- The first screen: the footage and his name ----------
+          The footage fills the first screen (owner, December 2026); the two
+          record panels and their buttons are the first thing a scroll
+          reaches. No buttons over the footage itself. Greyscale
           under a light pine-deep tint and a neutral ink gradient, so the green
           is a trace and the ink carries the contrast. */}
       <section className="on-dark relative isolate flex min-h-[max(30rem,calc(100svh-64px))] items-end overflow-hidden bg-pine-deep text-paper md:min-h-[max(32rem,calc(100svh-68px))]">
@@ -125,132 +117,88 @@ const Index = () => {
       </section>
 
       {/* ---------- The two records, side by side ----------
-          Testimony and the written record share one section at equal width,
-          so neither is placed above the other: the same recessed panel, the
-          same row grammar (a broad line on what it covers, then who), and a
-          link to its own page. */}
-      <section aria-label={t({ en: "The archive", vi: "Kho lưu trữ" })} className="container py-section lg:py-section-lg">
+          The doorways. Equal panels directly under the footage, each opening
+          on its heading and a pine button to its full page, the first thing
+          a scroll reaches. Then the same row grammar: who or what, then a few
+          words. The full descriptions live on the Interviews and Bibliography
+          pages. */}
+      <section aria-label={t({ en: "The archive", vi: "Kho lưu trữ" })} className="container pb-section pt-8 lg:pb-section-lg lg:pt-10">
         <div className="grid gap-6 md:grid-cols-2">
           <div id="testimony" className="flex scroll-mt-20 flex-col bg-paper-2 px-8 py-9">
-            <h2 className="font-display text-head font-normal">{t({ en: "Testimony", vi: "Lời kể" })}</h2>
-            <p className="mt-1 text-label text-ink-muted">
-              {t({
-                en: `${interviews.length} recordings, ${passageCount} indexed passages`,
-                vi: `${interviews.length} bản ghi, ${passageCount} đoạn được lập chỉ mục`,
-              })}
-            </p>
+            <div className="flex flex-wrap items-start justify-between gap-x-6 gap-y-4">
+              <div>
+                <h2 className="font-display text-head font-normal">{t({ en: "Testimony", vi: "Lời kể" })}</h2>
+                <p className="mt-1 text-label text-ink-muted">
+                  {t({
+                    en: `${interviews.length} recordings, ${passageCount} indexed passages`,
+                    vi: `${interviews.length} bản ghi, ${passageCount} đoạn được lập chỉ mục`,
+                  })}
+                </p>
+              </div>
+              <Link
+                to="/interviews"
+                className="inline-flex rounded-sm bg-pine px-6 py-3 text-body font-medium text-paper transition-colors hover:bg-pine-deep"
+              >
+                {t({ en: "Listen to the interviews", vi: "Nghe các cuộc phỏng vấn" })}
+              </Link>
+            </div>
             <ul className="mt-6">
               {[...ownWords, ...knewHim].map((v) => (
                 <li key={v.name}>
-                  <Link to={voiceHref(v)} className="group block border-t border-ink/[0.14] py-4">
-                    <span className="block text-pretty font-display text-lead leading-snug transition-colors group-hover:text-pine">
-                      {t(voiceNotes[v.name].subject)}
+                  <Link to={voiceHref(v)} className="group block border-t border-ink/[0.14] py-3.5">
+                    <span className="block font-display text-lead leading-snug transition-colors group-hover:text-pine">
+                      {v.withAn ? t({ en: `Ẩn, with ${v.name}`, vi: `Ông Ẩn, với ${v.name}` }) : v.name}
                     </span>
-                    <span className="mt-1 block text-label text-ink-muted">
-                      {v.withAn
-                        ? t({ en: `Phạm Xuân Ẩn, interviewed by ${v.name}`, vi: `Phạm Xuân Ẩn, do ${v.name} phỏng vấn` })
-                        : v.name}
-                    </span>
+                    <span className="mt-0.5 block text-label text-ink-muted">{t(voiceNotes[v.name].short)}</span>
                   </Link>
                 </li>
               ))}
             </ul>
-            <Link to="/interviews" className="mt-auto self-start pt-6">
-              <span className="border-b border-pine pb-0.5 text-body text-pine transition-colors hover:text-pine-deep">
-                {t({ en: "Every recording", vi: "Tất cả bản ghi" })}
-              </span>
-            </Link>
           </div>
 
           <div id="written-record" className="flex scroll-mt-20 flex-col bg-paper-2 px-8 py-9">
-            <h2 className="font-display text-head font-normal">{t({ en: "The written record", vi: "Tư liệu viết" })}</h2>
-            <p className="mt-1 text-label text-ink-muted">
-              {t({
-                en: `${sources.length} books so far, more being compiled`,
-                // TODO: verify VI
-                vi: `Hiện có ${sources.length} cuốn sách, các nguồn khác đang được biên soạn`,
-              })}
-            </p>
+            <div className="flex flex-wrap items-start justify-between gap-x-6 gap-y-4">
+              <div>
+                <h2 className="font-display text-head font-normal">{t({ en: "The written record", vi: "Tư liệu viết" })}</h2>
+                <p className="mt-1 text-label text-ink-muted">
+                  {t({
+                    en: `${sources.length} ${sources.length === 1 ? "source" : "sources"} so far, more being compiled`,
+                    // TODO: verify VI
+                    vi: `Hiện có ${sources.length} nguồn, các nguồn khác đang được biên soạn`,
+                  })}
+                </p>
+              </div>
+              <Link
+                to="/bibliography"
+                className="inline-flex rounded-sm bg-pine px-6 py-3 text-body font-medium text-paper transition-colors hover:bg-pine-deep"
+              >
+                {t({ en: "Read the bibliography", vi: "Đọc thư mục" })}
+              </Link>
+            </div>
             <ul className="mt-6">
-              {sources.map((s) => (
+              {sourcesByYear.slice(0, SHOWN_SOURCES).map((s) => (
                 <li key={s.slug}>
-                  <Link to={`/bibliography/${s.slug}`} className="group block border-t border-ink/[0.14] py-4">
+                  <Link to={`/bibliography/${s.slug}`} className="group block border-t border-ink/[0.14] py-3.5">
                     <cite lang={s.lang} className="block font-display text-lead leading-snug transition-colors group-hover:text-pine">
                       {s.title}
                     </cite>
-                    <span className="mt-1 block text-label text-ink-muted">
-                      {s.author}, {s.year}
+                    <span className="mt-0.5 block text-label text-ink-muted">
+                      {[s.author || s.container, s.year].filter(Boolean).join(", ")}. {t(s.short)}
                     </span>
                   </Link>
                 </li>
               ))}
             </ul>
-            <Link to="/bibliography" className="mt-auto self-start pt-6">
-              <span className="border-b border-pine pb-0.5 text-body text-pine transition-colors hover:text-pine-deep">
-                {t({ en: "The bibliography", vi: "Thư mục" })}
-              </span>
-            </Link>
+            {sources.length > SHOWN_SOURCES && (
+              <p className="border-t border-ink/[0.14] pt-3.5 text-label text-ink-muted">
+                {t({
+                  en: `And ${sources.length - SHOWN_SOURCES} more in the bibliography`,
+                  // TODO: verify VI
+                  vi: `Và ${sources.length - SHOWN_SOURCES} nguồn khác trong thư mục`,
+                })}
+              </p>
+            )}
           </div>
-        </div>
-      </section>
-
-      {/* ---------- The double record ----------
-          The second painted wall: one chronology with two sides, what his
-          colleagues saw and what was also true. */}
-      <section aria-labelledby="g-record" className="on-dark bg-pine-deep text-paper/90">
-        <div className="container py-section lg:py-section-lg">
-          <GalleryHead id="g-record" title={t({ en: "The double record", vi: "Hai mặt cuộc đời" })} onDark>
-            {t({
-              en: "1953 to 1976, read as one chronology with two sides. Only 1975 has an entry on both.",
-              // TODO: verify VI
-              vi: "Giai đoạn 1953 đến 1976, đọc như một biên niên có hai mặt. Chỉ năm 1975 có sự kiện ở cả hai bên.",
-            })}
-          </GalleryHead>
-
-          <div aria-hidden className="hidden grid-cols-[1fr_6rem_1fr] gap-x-10 pb-2.5 text-label font-medium text-pine-pale md:grid">
-            <span className="text-right">{t(recordHeads.seen)}</span>
-            <span />
-            <span>{t(recordHeads.also)}</span>
-          </div>
-          <ol className="border-t border-paper/30">
-            {doubleRecord.map((r) => {
-              const both = Boolean(r.seen && r.also);
-              return (
-                <li
-                  key={r.year}
-                  className={cn(
-                    "grid grid-cols-[4.5rem_1fr] gap-x-6 gap-y-2 border-b border-paper/15 py-4 font-display text-lead md:grid-cols-[1fr_6rem_1fr] md:items-baseline md:gap-x-10",
-                    both && "bg-paper/[0.07]"
-                  )}
-                >
-                  <span className="row-span-2 text-paper tabular-nums md:order-2 md:row-span-1 md:text-center">{r.year}</span>
-                  {r.seen ? (
-                    <span className={cn("md:order-1 md:text-right", both && "text-paper")}>
-                      <span className="block font-sans text-label text-pine-pale md:hidden">{t(recordHeads.seen)}</span>
-                      {t(r.seen)}
-                    </span>
-                  ) : (
-                    <span aria-hidden className="hidden md:order-1 md:block" />
-                  )}
-                  {r.also ? (
-                    <span className={cn("md:order-3", both && "text-paper")}>
-                      <span className="block font-sans text-label text-pine-pale md:hidden">{t(recordHeads.also)}</span>
-                      {t(r.also)}
-                    </span>
-                  ) : (
-                    <span aria-hidden className="hidden md:order-3 md:block" />
-                  )}
-                </li>
-              );
-            })}
-          </ol>
-
-          <Link
-            to="/about-pxa"
-            className="mt-8 inline-flex border-b border-paper/40 pb-0.5 text-body text-paper transition-colors hover:border-paper"
-          >
-            {t({ en: "His life in full", vi: "Cuộc đời ông" })}
-          </Link>
         </div>
       </section>
 

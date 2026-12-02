@@ -100,7 +100,7 @@ const Frame = ({
   <figure className="border border-border bg-card">
     <figcaption className="flex flex-wrap items-center justify-between gap-3 border-b border-border px-5 py-3">
       <span className="flex items-center gap-2.5">
-        <span className="h-1.5 w-1.5 rounded-full bg-gold" aria-hidden />
+        <span className="h-1.5 w-1.5 rounded-full bg-pine" aria-hidden />
         <span className="mono-label text-[10.5px] text-pine">{headerLabel} · OHMS</span>
       </span>
       {repository && (
@@ -117,7 +117,7 @@ const Marked = ({ text, term }: { text: string; term: string }) => (
   <>
     {splitOnTerm(text, term).map((part, i) =>
       part.hit ? (
-        <mark key={i} className="bg-gold/25 text-ink">
+        <mark key={i} className="bg-pine/15 text-ink">
           {part.text}
         </mark>
       ) : (
@@ -343,7 +343,7 @@ const OhmsNativePlayer = ({
               href={src}
               target="_blank"
               rel="noopener noreferrer"
-              className="mono-label mt-1 inline-flex items-center gap-1.5 text-[10.5px] text-ink-soft transition-colors hover:text-gold"
+              className="mono-label mt-1 inline-flex items-center gap-1.5 text-[10.5px] text-ink-soft transition-colors hover:text-pine"
             >
               {t({ en: "Open the source file", vi: "Mở tệp nguồn" })}
               <ExternalLink size={12} aria-hidden />
@@ -390,9 +390,9 @@ const OhmsNativePlayer = ({
         {record.mediaMode === "file" && mediaError && (
           <p className="mt-3 text-xs leading-relaxed text-ink-soft/75">
             {t({
-              en: "The recording this record points to could not be loaded — the file may have moved. The index and transcript below are unaffected.",
+              en: "The recording this record points to could not be loaded. The file may have moved. The index and transcript below are unaffected.",
               // TODO: verify VI
-              vi: "Không tải được bản ghi mà hồ sơ này trỏ tới — có thể tệp đã bị di chuyển. Chỉ mục và bản ghi lời bên dưới không bị ảnh hưởng.",
+              vi: "Không tải được bản ghi mà hồ sơ này trỏ tới. Có thể tệp đã bị di chuyển. Chỉ mục và bản ghi lời bên dưới không bị ảnh hưởng.",
             })}
           </p>
         )}
@@ -452,7 +452,7 @@ const OhmsNativePlayer = ({
               href={record.mediaUrl}
               target="_blank"
               rel="noopener noreferrer"
-              className="mono-label inline-flex items-center gap-1.5 text-[10.5px] text-ink-soft/60 transition-colors hover:text-gold"
+              className="mono-label inline-flex items-center gap-1.5 text-[10.5px] text-ink-soft/60 transition-colors hover:text-pine"
             >
               {t({ en: "Open media", vi: "Mở tệp phương tiện" })}
               <ExternalLink size={11} aria-hidden />
@@ -479,7 +479,7 @@ const OhmsNativePlayer = ({
               onClick={() => setTab(id)}
               className={`mono-label border-b-2 px-3.5 py-1.5 text-[10.5px] transition-colors disabled:cursor-not-allowed disabled:opacity-40 ${
                 tab === id
-                  ? "border-gold text-pine"
+                  ? "border-pine text-pine"
                   : "border-transparent text-ink-soft/60 hover:text-ink"
               }`}
             >
@@ -497,7 +497,7 @@ const OhmsNativePlayer = ({
             onChange={(e) => setQuery(e.target.value)}
             placeholder={t({ en: "Search this interview", vi: "Tìm trong phỏng vấn này" })}
             aria-label={t({ en: "Search this interview", vi: "Tìm trong phỏng vấn này" })}
-            className="w-full border border-border bg-paper py-1.5 pl-8 pr-7 text-[13px] text-ink placeholder:text-ink-soft/45 focus:border-gold focus:outline-none"
+            className="w-full border border-border bg-paper py-1.5 pl-8 pr-7 text-[13px] text-ink placeholder:text-ink-soft/45 focus:border-pine focus:outline-none"
           />
           {query && (
             <button
@@ -599,12 +599,12 @@ const IndexPanel = ({
               onClick={() => onSeek(s.time)}
               aria-current={isActive || undefined}
               className={`grid w-full grid-cols-[62px_1fr] gap-4 border-b border-l-2 border-border px-5 py-4 text-left transition-colors ${
-                isActive ? "border-l-gold bg-paper-2" : "border-l-transparent hover:bg-paper-2/50"
+                isActive ? "border-l-pine bg-paper-2" : "border-l-transparent hover:bg-paper-2/50"
               }`}
             >
               <span
                 className={`mono-label pt-1 text-[10.5px] tabular-nums ${
-                  isActive ? "text-gold" : "text-pine"
+                  isActive ? "text-pine-deep" : "text-pine"
                 }`}
               >
                 {formatTimecode(s.time)}
@@ -669,7 +669,7 @@ const TranscriptPanel = ({
             {synced && (
               <span
                 className={`mono-label pt-1 text-[10.5px] tabular-nums ${
-                  isActive ? "text-gold" : "text-pine"
+                  isActive ? "text-pine-deep" : "text-pine"
                 }`}
               >
                 {formatTimecode(block.time)}
@@ -684,7 +684,7 @@ const TranscriptPanel = ({
         const cls = `grid w-full ${
           synced ? "grid-cols-[62px_1fr]" : "grid-cols-1"
         } gap-4 border-b border-l-2 border-border px-5 py-4 text-left transition-colors ${
-          isActive ? "border-l-gold bg-paper-2" : "border-l-transparent"
+          isActive ? "border-l-pine bg-paper-2" : "border-l-transparent"
         }`;
 
         return seekable ? (

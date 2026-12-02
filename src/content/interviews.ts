@@ -1,31 +1,32 @@
-import type { Bilingual } from "@/contexts/LanguageContext";
-
-export type TranscriptSegment = {
-  timestamp: string;
-  speaker: string;
-  text: Bilingual;
-};
+import type { Bilingual, Lang } from "@/contexts/LanguageContext";
 
 export type Interview = {
   slug: string;
+  /** Display title: who is speaking, who asked, and the part when there is
+   *  more than one. The OHMS exports' own titles ("Oral History Interview
+   *  with ...") are generic; slugs are unchanged. */
   title: Bilingual;
   interviewee: string;
   interviewer: string;
-  date: string; // ISO, or a bare year when only the year is known
-  /** Shown instead of a formatted `date` when the date is uncertain/approximate. */
-  dateDisplay?: string;
-  duration: string; // hh:mm:ss, or "—" when the OHMS record carries no duration
+  /** Which part of a multi-session interview, as the exports number it. */
+  part?: string;
+  date: string; // ISO yyyy-mm-dd, or a bare year when only the year is known
+  /** The export gives only an approximate date ("2005?"). */
+  dateUncertain?: boolean;
+  duration: string; // hh:mm:ss
   originalLanguage: "en" | "vi" | "fr";
   summary: Bilingual;
-  audio: string; // direct media URL (also used by the fallback <audio> player)
-  transcript: TranscriptSegment[];
+  audio: string; // direct media URL, offered as a download on the interview page
   /** Hosted OHMS Viewer URL (…/viewer.php?cachefile=<file>.xml or an Aviary embed).
    *  Wins over `ohmsXml` when both are set. */
   ohmsUrl?: string;
   /** OHMS XML export served by this site, e.g. "/ohms/interview36980.xml".
-   *  The native in-browser player renders it — the XML alone is sufficient. */
+   *  The native in-browser player renders it; the XML alone is sufficient. */
   ohmsXml?: string;
 };
+
+/** The name as the site prints it. The exports spell it without diacritics. */
+export const AN = "Phạm Xuân Ẩn";
 
 /* Records generated from the project's OHMS 6.0 exports (collection "Pham Xuan An",
    repository "Dartmouth DDHI"), which live in `public/ohms/`. Notes:
@@ -45,187 +46,198 @@ export type Interview = {
 export const interviews: Interview[] = [
   {
     slug: "miller-pham-xuan-an",
-    title: { en: "Miller Interview with Pham Xuan An", vi: "Phỏng vấn của Miller với Phạm Xuân Ẩn" },
-    interviewee: "Pham Xuan An",
+    title: { en: "Phạm Xuân Ẩn, interviewed by Edward G. Miller", vi: "Phạm Xuân Ẩn, do Edward G. Miller phỏng vấn" },
+    interviewee: AN,
     interviewer: "Edward G. Miller",
     date: "2005-01-11",
     duration: "01:28:47",
     originalLanguage: "en",
     summary: {
-      en: "Indexed oral history interview with Pham Xuan An, conducted by Edward G. Miller. Topics include The Rivalry Between Ngô Đình Nhu and Ngô Đình Cẩn, Labor Unions and Dr. Trần Kim Tuyến's Role in 1950s South Vietnamese Politics.",
-      vi: "Phỏng vấn lịch sử truyền miệng với Phạm Xuân Ẩn, do Edward G. Miller thực hiện. Gồm 10 đoạn được lập chỉ mục.",
+      en: "Ẩn talks with Edward G. Miller about the Ngô brothers and South Vietnamese politics in the 1950s and early 1960s: the supposed rivalry between Ngô Đình Nhu and Ngô Đình Cẩn, Trần Kim Tuyến's role, the 1960 coup attempt and the 1963 Buddhist crisis.",
+      // TODO: verify VI
+      vi: "Ông Ẩn trò chuyện với Edward G. Miller về anh em họ Ngô và chính trường miền Nam trong thập niên 1950 và đầu 1960: sự kình địch được đồn đại giữa Ngô Đình Nhu và Ngô Đình Cẩn, vai trò của Trần Kim Tuyến, cuộc đảo chính hụt năm 1960 và khủng hoảng Phật giáo năm 1963.",
     },
     audio: "https://rcweb.dartmouth.edu/DDHI/pham_xuan_an/pham_xuan_an/miller_interview/Miller.mp3",
-    transcript: [],
     ohmsXml: "/ohms/interview36980.xml",
   },
   {
     slug: "mcmorris-pham-xuan-an-1",
-    title: { en: "McMorris Interview with Pham Xuan An (Part 1)", vi: "Phỏng vấn của McMorris với Phạm Xuân Ẩn (Phần 1)" },
-    interviewee: "Pham Xuan An",
+    title: { en: "Phạm Xuân Ẩn, interviewed by Sean McMorris, part 1", vi: "Phạm Xuân Ẩn, do Sean McMorris phỏng vấn, phần 1" },
+    part: "1",
+    interviewee: AN,
     interviewer: "Sean McMorris",
     date: "2005",
-    dateDisplay: "2005 (date uncertain)",
+    dateUncertain: true,
     duration: "01:02:36",
     originalLanguage: "en",
     summary: {
-      en: "Indexed oral history interview with Pham Xuan An, conducted by Sean McMorris. Topics include Greetings and Light Conversations, American Ideology, Foreign Intervention, and Vietnamese Resistance in early Vietnam War and The Vietnam War v.s. Previous 20th Century Conflicts.",
-      vi: "Phỏng vấn lịch sử truyền miệng với Phạm Xuân Ẩn, do Sean McMorris thực hiện. Gồm 8 đoạn được lập chỉ mục.",
+      en: "In the first filmed session, Ẩn talks with Sean McMorris about American ideology and intervention in Vietnam, how the war compares with other conflicts of the century, and Vietnam's turn to a state-led market economy.",
+      // TODO: verify VI
+      vi: "Trong buổi quay đầu tiên, ông Ẩn nói chuyện với Sean McMorris về hệ tư tưởng và sự can thiệp của Mỹ ở Việt Nam, so sánh cuộc chiến với các cuộc xung đột khác trong thế kỷ, và việc Việt Nam chuyển sang kinh tế thị trường do nhà nước dẫn dắt.",
     },
     audio: "https://rcweb.dartmouth.edu/DDHI/pham_xuan_an/pham_xuan_an/mcmorris_interviews/mcmorris_1of2.mp4",
-    transcript: [],
     ohmsXml: "/ohms/interview36981.xml",
   },
   {
     slug: "mcmorris-pham-xuan-an-2",
-    title: { en: "McMorris Interview with Pham Xuan An (Part 2)", vi: "Phỏng vấn của McMorris với Phạm Xuân Ẩn (Phần 2)" },
-    interviewee: "Pham Xuan An",
+    title: { en: "Phạm Xuân Ẩn, interviewed by Sean McMorris, part 2", vi: "Phạm Xuân Ẩn, do Sean McMorris phỏng vấn, phần 2" },
+    part: "2",
+    interviewee: AN,
     interviewer: "Sean McMorris",
     date: "2005",
-    dateDisplay: "2005 (date uncertain)",
+    dateUncertain: true,
     duration: "00:55:48",
     originalLanguage: "en",
     summary: {
-      en: "Indexed oral history interview with Pham Xuan An, conducted by Sean McMorris. Topics include Start of discussion, literature and general reflections on the war, Pause in Interview, Visuals of books and American Lessons Learned about the War/ What was the war about?.",
-      vi: "Phỏng vấn lịch sử truyền miệng với Phạm Xuân Ẩn, do Sean McMorris thực hiện. Gồm 11 đoạn được lập chỉ mục.",
+      en: "The second filmed session covers what Americans took from the war, Vietnamese nationalism and the memory of the war. Near the end Ẩn talks about fate and shows his library.",
+      // TODO: verify VI
+      vi: "Buổi quay thứ hai nói về những bài học người Mỹ rút ra từ cuộc chiến, chủ nghĩa dân tộc Việt Nam và ký ức chiến tranh. Gần cuối, ông Ẩn nói về số phận và giới thiệu tủ sách của mình.",
     },
     audio: "https://rcweb.dartmouth.edu/DDHI/pham_xuan_an/pham_xuan_an/mcmorris_interviews/mcmorris_2of2.mp4",
-    transcript: [],
     ohmsXml: "/ohms/interview36982.xml",
   },
   {
     slug: "berman-pham-xuan-an-1a",
-    title: { en: "Oral History Interview with Pham Xuan An (Berman 1a)", vi: "Phỏng vấn lịch sử truyền miệng với Phạm Xuân Ẩn (Berman 1a)" },
-    interviewee: "Pham Xuan An",
+    title: { en: "Phạm Xuân Ẩn, interviewed by Larry Berman, part 1a", vi: "Phạm Xuân Ẩn, do Larry Berman phỏng vấn, phần 1a" },
+    part: "1a",
+    interviewee: AN,
     interviewer: "Larry Berman",
     date: "2005-08-09",
     duration: "01:37:01",
     originalLanguage: "en",
     summary: {
-      en: "Oral history interview with Pham Xuan An, conducted by Larry Berman. Audio only; no index has been published for this recording yet.",
-      vi: "Phỏng vấn lịch sử truyền miệng với Phạm Xuân Ẩn, do Larry Berman thực hiện. Chỉ có âm thanh; chưa có chỉ mục cho bản ghi này.",
+      en: "Ẩn in conversation with Larry Berman. The audio is published; no index has been published for it yet.",
+      // TODO: verify VI
+      vi: "Ông Ẩn trò chuyện với Larry Berman. Bản ghi âm đã được công bố; chỉ mục chưa được công bố.",
     },
     audio: "https://rcweb.dartmouth.edu/DDHI/pham_xuan_an/1237au4106a.wav",
-    transcript: [],
     ohmsXml: "/ohms/interview41608.xml",
   },
   {
     slug: "berman-pham-xuan-an-1b",
-    title: { en: "Oral History Interview with Pham Xuan An (Berman 1b)", vi: "Phỏng vấn lịch sử truyền miệng với Phạm Xuân Ẩn (Berman 1b)" },
-    interviewee: "Pham Xuan An",
+    title: { en: "Phạm Xuân Ẩn, interviewed by Larry Berman, part 1b", vi: "Phạm Xuân Ẩn, do Larry Berman phỏng vấn, phần 1b" },
+    part: "1b",
+    interviewee: AN,
     interviewer: "Larry Berman",
     date: "2005-08-09",
     duration: "04:51:30",
     originalLanguage: "en",
     summary: {
-      en: "Oral history interview with Pham Xuan An, conducted by Larry Berman. Audio only; no index has been published for this recording yet.",
-      vi: "Phỏng vấn lịch sử truyền miệng với Phạm Xuân Ẩn, do Larry Berman thực hiện. Chỉ có âm thanh; chưa có chỉ mục cho bản ghi này.",
+      en: "Ẩn in conversation with Larry Berman. The audio is published; no index has been published for it yet.",
+      // TODO: verify VI
+      vi: "Ông Ẩn trò chuyện với Larry Berman. Bản ghi âm đã được công bố; chỉ mục chưa được công bố.",
     },
     audio: "https://rcweb.dartmouth.edu/DDHI/pham_xuan_an/1237au4106b.wav",
-    transcript: [],
     ohmsXml: "/ohms/interview41609.xml",
   },
   {
     slug: "morrow-michael-1",
-    title: { en: "Oral History Interview with Mike Morrow (part 1)", vi: "Phỏng vấn lịch sử truyền miệng với Mike Morrow (phần 1)" },
+    title: { en: "Michael Morrow, interviewed by Joanna Jou, part 1", vi: "Michael Morrow, do Joanna Jou phỏng vấn, phần 1" },
+    part: "1",
     interviewee: "Michael Morrow",
     interviewer: "Joanna Jou",
     date: "2025-10-28",
     duration: "01:09:34",
     originalLanguage: "en",
     summary: {
-      en: "Indexed oral history interview with Michael Morrow, conducted by Joanna Jou. Topics include Introduction, Family History and Childhood and Time at the Seattle World's Fair and First Exposure to Dartmouth.",
-      vi: "Phỏng vấn lịch sử truyền miệng với Michael Morrow, do Joanna Jou thực hiện. Gồm 13 đoạn được lập chỉ mục.",
+      en: "Michael Morrow on his family, his years at Dartmouth, and how studying Chinese took him to Taiwan and then to Vietnam.",
+      // TODO: verify VI
+      vi: "Michael Morrow kể về gia đình, những năm học ở Dartmouth, và việc học tiếng Trung đã đưa ông đến Đài Loan rồi sang Việt Nam.",
     },
     audio: "https://rcweb.dartmouth.edu/DDHI/pham_xuan_an/morrow_michael/morrow_michael1of4.m4a",
-    transcript: [],
     ohmsXml: "/ohms/interview41646.xml",
   },
   {
     slug: "morrow-michael-2",
-    title: { en: "Oral History Interview with Mike Morrow (part 2)", vi: "Phỏng vấn lịch sử truyền miệng với Mike Morrow (phần 2)" },
+    title: { en: "Michael Morrow, interviewed by Joanna Jou, part 2", vi: "Michael Morrow, do Joanna Jou phỏng vấn, phần 2" },
+    part: "2",
     interviewee: "Michael Morrow",
     interviewer: "Joanna Jou",
     date: "2025-12-04",
     duration: "02:31:49",
     originalLanguage: "en",
     summary: {
-      en: "Indexed oral history interview with Michael Morrow, conducted by Joanna Jou. Topics include Arrival in Vietnam, Life in Cholon and Encounter with Violence and Experience at the Mekong Delta Base.",
-      vi: "Phỏng vấn lịch sử truyền miệng với Michael Morrow, do Joanna Jou thực hiện. Gồm 10 đoạn được lập chỉ mục.",
+      en: "Morrow's reporting years in Vietnam: Cholon, the Mekong Delta, the Tet Offensive at Huế, publishing on My Lai, and the start of Dispatch News Service.",
+      // TODO: verify VI
+      vi: "Những năm Morrow làm phóng viên ở Việt Nam: Chợ Lớn, đồng bằng sông Cửu Long, Tết Mậu Thân ở Huế, việc đăng tin về Mỹ Lai, và sự ra đời của hãng Dispatch News Service.",
     },
     audio: "https://rcweb.dartmouth.edu/DDHI/pham_xuan_an/morrow_michael/morrow_michael2of4.m4a",
-    transcript: [],
     ohmsXml: "/ohms/interview42105.xml",
   },
   {
     slug: "morrow-michael-3",
-    title: { en: "Oral History Interview with Mike Morrow (part 3)", vi: "Phỏng vấn lịch sử truyền miệng với Mike Morrow (phần 3)" },
+    title: { en: "Michael Morrow, interviewed by Joanna Jou, part 3", vi: "Michael Morrow, do Joanna Jou phỏng vấn, phần 3" },
+    part: "3",
     interviewee: "Michael Morrow",
     interviewer: "Joanna Jou",
     date: "2025-12-20",
     duration: "01:52:58",
     originalLanguage: "en",
     summary: {
-      en: "Indexed oral history interview with Michael Morrow, conducted by Joanna Jou. Topics include Decision to Report Highway 1, Massacre on Highway 1 and Capture and Identification as High-Value Prisoners and Transfer to Khmer Guards.",
-      vi: "Phỏng vấn lịch sử truyền miệng với Michael Morrow, do Joanna Jou thực hiện. Gồm 7 đoạn được lập chỉ mục.",
+      en: "Morrow's capture on Highway 1 in Cambodia, his time as a prisoner, and the back channels, Phạm Xuân Ẩn among them, that he connects to his release.",
+      // TODO: verify VI
+      vi: "Morrow kể về việc bị bắt trên Quốc lộ 1 ở Campuchia, thời gian bị giam, và những kênh liên lạc ngầm, trong đó có Phạm Xuân Ẩn, mà ông cho là liên quan đến việc mình được thả.",
     },
     audio: "https://rcweb.dartmouth.edu/DDHI/pham_xuan_an/morrow_michael/morrow_michael3of4.m4a",
-    transcript: [],
     ohmsXml: "/ohms/interview42197.xml",
   },
   {
     slug: "morrow-michael-4",
-    title: { en: "Oral History Interview with Mike Morrow (part 4)", vi: "Phỏng vấn lịch sử truyền miệng với Mike Morrow (phần 4)" },
+    title: { en: "Michael Morrow, interviewed by Joanna Jou, part 4", vi: "Michael Morrow, do Joanna Jou phỏng vấn, phần 4" },
+    part: "4",
     interviewee: "Michael Morrow",
     interviewer: "Joanna Jou",
+    /* Exactly as the OHMS export has it. Parts 1 to 3 are dated Oct to Dec
+       2025, so this is probably 2025-12-30; fix it in the export and re-run
+       `npm run ohms:index`, not here. TODO: confirm with the project. */
     date: "2026-12-30",
     duration: "03:58:11",
     originalLanguage: "en",
     summary: {
-      en: "Indexed oral history interview with Michael Morrow, conducted by Joanna Jou. Topics include Dartmouth Mentorship and Returning from Cambodian Captivity, Laos as a Neutral State and Hidden Theater of War and Intellectual Curiosity and Southeast Asia as an Unformed Field.",
-      vi: "Phỏng vấn lịch sử truyền miệng với Michael Morrow, do Joanna Jou thực hiện. Gồm 20 đoạn được lập chỉ mục.",
+      en: "Morrow's life after Vietnam: Laos, Singapore and Hong Kong, unofficial missions to Hanoi, publishing in China, and a cheese business in Mongolia.",
+      // TODO: verify VI
+      vi: "Cuộc đời Morrow sau Việt Nam: Lào, Singapore và Hồng Kông, những chuyến công cán không chính thức ra Hà Nội, ngành xuất bản ở Trung Quốc, và một cơ sở làm phô mai ở Mông Cổ.",
     },
     audio: "https://rcweb.dartmouth.edu/DDHI/pham_xuan_an/morrow_michael/morrow_michael4of4.mp3",
-    transcript: [],
     ohmsXml: "/ohms/interview42211.xml",
   },
   {
     slug: "swanson-germaine",
-    title: { en: "Oral History Interview with Germaine Swanson", vi: "Phỏng vấn lịch sử truyền miệng với Germaine Swanson" },
+    title: { en: "Germaine Swanson, interviewed by Jack Zipper", vi: "Germaine Swanson, do Jack Zipper phỏng vấn" },
     interviewee: "Germaine Swanson",
     interviewer: "Jack Zipper",
     date: "2026-01-18",
     duration: "01:52:46",
     originalLanguage: "en",
     summary: {
-      en: "Indexed oral history interview with Germaine Swanson, conducted by Jack Zipper. Topics include Introduction and Early Life, Japanese Occupation and Joining the army / nursing.",
-      vi: "Phỏng vấn lịch sử truyền miệng với Germaine Swanson, do Jack Zipper thực hiện. Gồm 17 đoạn được lập chỉ mục.",
+      en: "Germaine Swanson on growing up under the Japanese occupation, her move to Reuters and her years working beside Ẩn. She also talks about the suspicions about him, his spycraft, and his life after the war.",
+      // TODO: verify VI
+      vi: "Germaine Swanson kể về tuổi thơ dưới thời Nhật chiếm đóng, việc chuyển sang Reuters và những năm làm việc bên cạnh ông Ẩn. Bà cũng nói về những nghi ngờ quanh ông, nghề tình báo của ông, và cuộc sống của ông sau chiến tranh.",
     },
     audio: "https://rcweb.dartmouth.edu/DDHI/pham_xuan_an/swanson_germaine/swanson_germaine.mp3",
-    transcript: [],
     ohmsXml: "/ohms/interview42374.xml",
   },
   {
     slug: "cloud-stanley",
-    title: { en: "Oral History Interview with Stanley Cloud", vi: "Phỏng vấn lịch sử truyền miệng với Stanley Cloud" },
+    title: { en: "Stanley Cloud, interviewed by Jack Zipper", vi: "Stanley Cloud, do Jack Zipper phỏng vấn" },
     interviewee: "Stanley Cloud",
     interviewer: "Jack Zipper",
     date: "2026-04-04",
     duration: "01:34:56",
     originalLanguage: "en",
     summary: {
-      en: "Indexed oral history interview with Stanley Cloud, conducted by Jack Zipper. Topics include Introduction, Early Life and Military Service and Early Journalism and Tenure at Time San Francisco.",
-      vi: "Phỏng vấn lịch sử truyền miệng với Stanley Cloud, do Jack Zipper thực hiện. Gồm 17 đoạn được lập chỉ mục.",
+      en: "Stanley Cloud on his career at Time, meeting Ẩn and working with him in Saigon, and how he took the news that Ẩn had been a spy. He also talks about his later visits to Vietnam.",
+      // TODO: verify VI
+      vi: "Stanley Cloud kể về sự nghiệp ở Time, lần gặp và những năm làm việc cùng ông Ẩn ở Sài Gòn, và cảm nhận khi biết ông Ẩn là điệp viên. Ông cũng kể về những chuyến trở lại Việt Nam.",
     },
     audio: "https://rcweb.dartmouth.edu/DDHI/pham_xuan_an/cloud_stanley/cloud_stanley_edited.mp3",
-    transcript: [],
     ohmsXml: "/ohms/interview42707.xml",
   },
 ];
 
 /* One entry per voice in the archive, in catalogue order. Ẩn's own recordings
-   are split by who interviewed him — three separate projects, years apart in
-   method if not in date — and everyone else is grouped under their own name.
+   are split by who interviewed him: three separate projects, years apart in
+   method if not in date, and everyone else is grouped under their own name.
    `name` is therefore the person who is not Ẩn in either case. */
 export type Voice = {
   name: string;
@@ -235,7 +247,7 @@ export type Voice = {
 };
 
 export const voices: Voice[] = interviews.reduce<Voice[]>((acc, iv) => {
-  const withAn = iv.interviewee === "Pham Xuan An";
+  const withAn = iv.interviewee === AN;
   const name = withAn ? iv.interviewer : iv.interviewee;
   const found = acc.find((v) => v.name === name);
   if (found) found.recordings.push(iv);
@@ -265,8 +277,14 @@ export const voices: Voice[] = interviews.reduce<Voice[]>((acc, iv) => {
    opens on him rather than on the narrator's childhood. A voice without one
    starts at the beginning of its first recording: Ẩn's own interviews are
    about him from the first minute, and Berman's publish no index. */
-export const voiceNotes: Record<string, { relation: Bilingual; subject: Bilingual; start?: { slug: string; time: number } }> = {
+/* `short` is the few words that stand for a voice on the homepage, where the
+   full `subject` line ran too long. TODO: verify VI. */
+export const voiceNotes: Record<
+  string,
+  { relation: Bilingual; subject: Bilingual; short: Bilingual; start?: { slug: string; time: number } }
+> = {
   "Larry Berman": {
+    short: { en: "Conversations for his biography of Ẩn", vi: "Trò chuyện cho cuốn tiểu sử về ông Ẩn" },
     subject: {
       en: "Long conversations with Ẩn, recorded while Berman was writing his biography of him.",
       // TODO: verify VI
@@ -279,6 +297,7 @@ export const voiceNotes: Record<string, { relation: Bilingual; subject: Bilingua
     },
   },
   "Stanley Cloud": {
+    short: { en: "His Time bureau chief in Saigon", vi: "Trưởng văn phòng Time của ông ở Sài Gòn" },
     subject: {
       en: "A Time bureau chief remembers working with Ẩn in Saigon, and hearing after the war that he had been a spy.",
       // TODO: verify VI
@@ -292,6 +311,7 @@ export const voiceNotes: Record<string, { relation: Bilingual; subject: Bilingua
     start: { slug: "cloud-stanley", time: 1576 },
   },
   "Sean McMorris": {
+    short: { en: "Filmed, on the war and the years after", vi: "Phim ghi hình, về cuộc chiến và những năm sau đó" },
     subject: {
       en: "Ẩn reflects on the war, American foreign policy, and Vietnam since 1975.",
       // TODO: verify VI
@@ -304,6 +324,7 @@ export const voiceNotes: Record<string, { relation: Bilingual; subject: Bilingua
     },
   },
   "Edward G. Miller": {
+    short: { en: "On the Ngô family and the 1950s", vi: "Về gia đình họ Ngô và thập niên 1950" },
     subject: {
       en: "Ẩn on the Ngô family and South Vietnamese politics in the 1950s and early 1960s.",
       // TODO: verify VI
@@ -316,6 +337,7 @@ export const voiceNotes: Record<string, { relation: Bilingual; subject: Bilingua
     },
   },
   "Michael Morrow": {
+    short: { en: "Captive in Cambodia, and Ẩn's part in his release", vi: "Bị giam ở Campuchia, và vai trò của ông Ẩn trong việc ông được thả" },
     subject: {
       en: "A reporter's life across Asia, including his capture in Cambodia and the part he believes Ẩn played in his release.",
       // TODO: verify VI
@@ -329,6 +351,7 @@ export const voiceNotes: Record<string, { relation: Bilingual; subject: Bilingua
     start: { slug: "morrow-michael-3", time: 4009 },
   },
   "Germaine Swanson": {
+    short: { en: "A Reuters colleague and friend", vi: "Đồng nghiệp ở Reuters và là bạn" },
     subject: {
       en: "A Reuters colleague and friend on working beside Ẩn, and on the years after the war.",
       // TODO: verify VI
@@ -341,4 +364,57 @@ export const voiceNotes: Record<string, { relation: Bilingual; subject: Bilingua
     },
     start: { slug: "swanson-germaine", time: 1459 },
   },
+};
+
+/* ------------------------------------------------------------------------- *
+ * Dates and lengths as a person reads them
+ * ------------------------------------------------------------------------- */
+
+const MONTHS_EN = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
+
+/** The day an interview was recorded, in either language. Read straight off
+ *  the ISO string rather than through `new Date()`, which parses a bare
+ *  yyyy-mm-dd as UTC midnight and then prints the previous day to anyone west
+ *  of Greenwich. A bare year prints as the year. */
+export const recordedOn = (iv: Pick<Interview, "date" | "dateUncertain">): Bilingual => {
+  const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(iv.date);
+  if (!m) {
+    return iv.dateUncertain
+      ? // TODO: verify VI
+        { en: `${iv.date} (date uncertain)`, vi: `${iv.date} (chưa rõ ngày)` }
+      : { en: iv.date, vi: iv.date };
+  }
+  const [, y, mo, d] = m;
+  const day = Number(d);
+  const month = Number(mo);
+  return {
+    en: `${day} ${MONTHS_EN[month - 1]} ${y}`,
+    vi: `${day} tháng ${month} năm ${y}`,
+  };
+};
+
+/** "01:28:47" to seconds; 0 when the value isn't a timecode. */
+export const durationSeconds = (hhmmss: string) => {
+  const parts = hhmmss.split(":").map(Number);
+  if (parts.length !== 3 || parts.some(Number.isNaN)) return 0;
+  return parts[0] * 3600 + parts[1] * 60 + parts[2];
+};
+
+/** A length in words, truncated to the minute: "1 hr 28 min". */
+export const lengthInWords = (seconds: number): Bilingual => {
+  const h = Math.floor(seconds / 3600);
+  const m = Math.floor((seconds % 3600) / 60);
+  return {
+    en: h === 0 ? `${m} min` : `${h} hr ${m} min`,
+    vi: h === 0 ? `${m} phút` : `${h} giờ ${m} phút`,
+  };
+};
+
+/** The citation the site recommends, filled in for one recording. The form
+ *  is the one in `project.ts` (`cite`). */
+export const citationFor = (iv: Interview, lang: Lang): string => {
+  const date = recordedOn(iv)[lang];
+  return lang === "vi"
+    ? `${iv.interviewee}, phỏng vấn bởi ${iv.interviewer}, ${date}, Dự án Phạm Xuân Ẩn.`
+    : `${iv.interviewee}, interviewed by ${iv.interviewer}, ${date}, The Pham Xuan An Project.`;
 };

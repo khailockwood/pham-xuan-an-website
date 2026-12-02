@@ -298,7 +298,7 @@ export const parseOhmsXml = (xml: string): OhmsRecord => {
 
   const record = el(doc, "record");
   if (!record) {
-    throw new OhmsParseError("No <record> element — this is not an OHMS export.");
+    throw new OhmsParseError("No <record> element. This is not an OHMS export.");
   }
 
   const host = text(record, "host").toLowerCase().trim();

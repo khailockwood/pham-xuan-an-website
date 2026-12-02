@@ -103,6 +103,14 @@
     );
   }
 
+  /* Clicking the segment's jump link runs the viewer's own handler, which also
+     calls play(). With no click inside the frame yet, the browser refuses
+     autoplay and that promise rejects; the seek has already happened, so the
+     rejection is expected, and only that one is kept out of the console. */
+  window.addEventListener("unhandledrejection", function (e) {
+    if (e.reason && e.reason.name === "NotAllowedError") e.preventDefault();
+  });
+
   go(parseHash(window.location.hash));
 
   // The site can point the same framed page at a different segment without

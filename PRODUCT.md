@@ -53,7 +53,7 @@ The only place the 2005 recordings with Ẩn himself, enhanced and indexed, sit 
 ## Evidence on Hand
 
 - 11 OHMS exports and their recordings (audio, plus filmed McMorris interviews), with baked viewer pages in `public/ohms-viewer/`.
-- Photographs: `src/assets/interview-pxa.jpg`, and a hero loop and poster cut from the McMorris footage in `public/media/`.
+- Photographs: a hero loop and poster cut from the McMorris footage in `public/media/`. (The photograph of Ẩn with Miller was removed from the site in December 2026; it is in git history.)
 - Biography (`bio.ts`) and bibliography (`bibliography.ts`).
 - Absent and not to be fabricated: transcripts, exhibit essays, data visualisations, the team roster, testimonials, and any Vietnamese index titles.
 

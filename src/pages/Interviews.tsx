@@ -1,115 +1,219 @@
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { Link } from "react-router-dom";
-import { Search, ImageIcon } from "lucide-react";
+import { Search } from "lucide-react";
 import { useLanguage } from "@/contexts/LanguageContext";
 import { usePageTitle } from "@/hooks/use-page-title";
-import { interviews } from "@/content/interviews";
-import { ui } from "@/content/site";
+import {
+  AN,
+  durationSeconds,
+  lengthInWords,
+  recordedOn,
+  voiceNotes,
+  voices,
+  type Interview,
+} from "@/content/interviews";
+import { SHARED_SCALE, stripLegend } from "@/content/passages";
+import { interviewsDek, resultCount } from "@/content/project";
+import { matchingPassages, snippetSource, ui } from "@/content/site";
+import { segmentHref, segmentsOf } from "@/lib/ohms-highlights";
+import { timecode } from "@/content/passages";
+import { fold, loadSearchIndex, matchPassages, queryWords, type PassageHit, type SearchIndex } from "@/lib/passage-search";
 import { Input } from "@/components/ui/input";
-import { cn } from "@/lib/utils";
-import interviewPxaImg from "@/assets/interview-pxa.jpg";
+import { PassageStrip, StripAxis } from "@/components/PassageStrip";
 
-/* Portrait of Phạm Xuân Ẩn, used for the interviews he himself sat for.
-   Interviews with other subjects have no portrait on file yet and fall back to
-   the placeholder mark. */
-const thumbnails: Record<string, string> = {
-  "miller-pham-xuan-an": interviewPxaImg,
-  "mcmorris-pham-xuan-an-1": interviewPxaImg,
-  "mcmorris-pham-xuan-an-2": interviewPxaImg,
-  "berman-pham-xuan-an-1a": interviewPxaImg,
-  "berman-pham-xuan-an-1b": interviewPxaImg,
+/* Same order as the homepage: Ẩn's own recordings first, then everyone else,
+   each group by surname, so no voice is ranked by medium or by date. */
+const surname = (name: string) => name.split(" ").pop() ?? name;
+const ordered = [...voices].sort(
+  (a, b) => Number(b.withAn) - Number(a.withAn) || surname(a.name).localeCompare(surname(b.name))
+);
+
+/** Names and titles a search can match for one recording, in both languages,
+ *  folded for case and diacritics. What is said in each passage is matched
+ *  separately, from the search file (see src/lib/passage-search.ts). */
+const haystack = (iv: Interview) => {
+  const note = voiceNotes[iv.interviewee === AN ? iv.interviewer : iv.interviewee];
+  return fold(
+    [
+      iv.interviewee,
+      AN,
+      iv.interviewer,
+      iv.title.en,
+      iv.title.vi,
+      note?.relation.en,
+      note?.relation.vi,
+      note?.subject.en,
+      note?.subject.vi,
+      ...segmentsOf(iv).map((s) => s.title),
+    ].join(" ")
+  );
+};
+const index = new Map(voices.flatMap((v) => v.recordings).map((iv) => [iv.slug, haystack(iv)]));
+
+type Status = "idle" | "loading" | "ready" | "failed";
+
+/** One matched passage: its time, its index title, and the words around the match. */
+const Hit = ({ slug, hit }: { slug: string; hit: PassageHit }) => {
+  const { t } = useLanguage();
+  return (
+    <li className="border-t border-border py-3 first:border-t-0">
+      <Link to={segmentHref(slug, hit.time)} className="group grid grid-cols-[4.75rem_minmax(0,1fr)] gap-x-4">
+        <span className="mono-label pt-0.5 text-ink-muted tabular-nums">{timecode(hit.time)}</span>
+        <span>
+          <span lang="en" className="block font-display text-body leading-snug text-ink transition-colors group-hover:text-pine">
+            {hit.title}
+          </span>
+          {hit.snippet && hit.snippet.field !== "h" && (
+            <span className="mt-1 block text-label text-ink-soft">
+              <span className="sr-only">{t(snippetSource[hit.snippet.field])}: </span>
+              <span lang="en">
+                {hit.snippet.before}
+                <mark className="bg-pine/15 text-ink">{hit.snippet.match}</mark>
+                {hit.snippet.after}
+              </span>
+            </span>
+          )}
+        </span>
+      </Link>
+    </li>
+  );
 };
 
 const Interviews = () => {
   const { t } = useLanguage();
   usePageTitle({ en: "Interviews", vi: "Phỏng vấn" });
   const [q, setQ] = useState("");
-  const [langFilter, setLangFilter] = useState<"all" | "en" | "vi">("all");
+  const [text, setText] = useState<SearchIndex | null>(null);
+  const [status, setStatus] = useState<Status>("idle");
 
-  const filtered = useMemo(() => {
-    return interviews.filter((iv) => {
-      const matchesLang = langFilter === "all" || iv.originalLanguage === langFilter;
-      const text = `${iv.interviewee} ${t(iv.title)} ${t(iv.summary)}`.toLowerCase();
-      const matchesQ = !q || text.includes(q.toLowerCase());
-      return matchesLang && matchesQ;
-    });
-  }, [q, langFilter, t]);
+  /* The passage text is fetched the first time anyone types. */
+  useEffect(() => {
+    if (!q || status !== "idle") return;
+    setStatus("loading");
+    loadSearchIndex()
+      .then((idx) => {
+        setText(idx);
+        setStatus("ready");
+      })
+      .catch(() => setStatus("failed"));
+  }, [q, status]);
+
+  const words = useMemo(() => queryWords(q), [q]);
+
+  /* A recording matches when every word is in its names and titles, or when
+     at least one of its passages holds every word. */
+  const groups = useMemo(() => {
+    return ordered
+      .map((v) => ({
+        ...v,
+        recordings: v.recordings
+          .map((iv) => ({
+            iv,
+            hits: text && iv.ohmsXml ? matchPassages(text[iv.ohmsXml] ?? [], words) : [],
+          }))
+          .filter(({ iv, hits }) => words.every((w) => index.get(iv.slug)!.includes(w)) || hits.length > 0),
+      }))
+      .filter((v) => v.recordings.length > 0);
+  }, [words, text]);
+  const shown = groups.reduce((n, g) => n + g.recordings.length, 0);
 
   return (
-    <div className="container py-16 md:py-24">
-      <h1 className="mb-10 font-display text-title">
-        {t({ en: "Interviews", vi: "Phỏng vấn" })}
-      </h1>
+    <div className="container py-section lg:py-section-lg">
+      <h1 className="font-display text-title">{t({ en: "Interviews", vi: "Phỏng vấn" })}</h1>
+      <p className="prose-measure mt-5 font-display text-lead text-ink-soft">{t(interviewsDek)}</p>
 
-      <div className="mb-10 flex flex-col gap-4 border-y border-border py-5 md:flex-row md:items-center">
-        <div className="relative flex-1">
-          <Search size={16} className="absolute left-3 top-1/2 -translate-y-1/2 text-ink-muted" />
-          <Input
-            value={q}
-            onChange={(e) => setQ(e.target.value)}
-            placeholder={t(ui.search)}
-            className="border-strong bg-background pl-9"
-          />
+      <div className="mt-stack grid gap-x-10 gap-y-5 border-y border-border py-6 lg:grid-cols-[minmax(0,4fr)_minmax(0,8fr)]">
+        <div>
+          <label htmlFor="interview-search" className="meta-label mb-2 block">
+            {t(ui.searchLabel)}
+          </label>
+          <div className="relative">
+            <Search size={16} aria-hidden className="absolute left-3 top-1/2 -translate-y-1/2 text-ink-muted" />
+            <Input
+              id="interview-search"
+              type="search"
+              value={q}
+              onChange={(e) => setQ(e.target.value)}
+              placeholder={t(ui.search)}
+              className="border-strong bg-background pl-9"
+            />
+          </div>
+          <p role="status" className="meta-label mt-2">
+            {!q ? "" : status === "loading" ? t(ui.searchLoading) : t(resultCount(shown))}
+          </p>
+          {status === "failed" && <p className="meta-label mt-1">{t(ui.searchFailed)}</p>}
         </div>
-        <div className="flex items-center gap-1">
-          {(["all", "en", "vi"] as const).map((l) => (
-            <button
-              key={l}
-              onClick={() => setLangFilter(l)}
-              className={cn(
-                "text-label border px-3 py-2 transition-colors",
-                langFilter === l
-                  ? "border-pine bg-pine text-paper"
-                  : "border-strong bg-background text-ink-soft hover:border-pine hover:text-pine"
-              )}
-            >
-              {l === "all" ? t({ en: "All", vi: "Tất cả" }) : l}
-            </button>
-          ))}
+        <div className="space-y-2 self-end">
+          <p className="meta-label max-w-[38rem]">{t(ui.searchScope)}</p>
+          <p className="meta-label max-w-[38rem]">{t(stripLegend)}</p>
         </div>
       </div>
 
-      {filtered.length === 0 ? (
-        <p className="text-ink-soft">{t(ui.noResults)}</p>
+      {groups.length === 0 ? (
+        <p className="prose-measure mt-10 text-ink-soft">{t(ui.noResults)}</p>
       ) : (
-        <ul className="border-t border-border">
-          {filtered.map((iv) => (
-            <li key={iv.slug}>
-              <Link
-                to={`/interviews/${iv.slug}`}
-                className="group grid gap-6 border-b border-border px-4 py-7 transition-colors hover:bg-paper-2 sm:px-5 md:grid-cols-11"
-              >
-                <div className="md:col-span-3">
-                  <div className="aspect-[4/3] w-full overflow-hidden border border-border bg-paper-2">
-                    {thumbnails[iv.slug] ? (
-                      <img src={thumbnails[iv.slug]} alt="" className="h-full w-full object-cover grayscale-[.35]" />
-                    ) : (
-                      <div className="flex h-full w-full items-center justify-center text-ink-muted">
-                        <ImageIcon size={26} strokeWidth={1.25} />
+        <>
+          {/* the shared scale, over the strip column */}
+          <div className="mt-10 hidden lg:grid lg:grid-cols-[minmax(0,4fr)_minmax(0,8fr)] lg:gap-x-10">
+            <span />
+            <StripAxis scale={SHARED_SCALE} />
+          </div>
+
+          {groups.map((v) => {
+            const note = voiceNotes[v.name];
+            const heading = v.withAn
+              ? t({ en: `${AN}, interviewed by ${v.name}`, vi: `${AN}, do ${v.name} phỏng vấn` })
+              : v.name;
+            return (
+              <section key={v.name} aria-label={heading} className="mt-10 border-t border-strong pt-6 lg:mt-12">
+                <h2 className="max-w-[24em] text-balance font-display text-sub">{heading}</h2>
+                {note && <p className="meta-label mt-1 max-w-[38rem]">{t(note.relation)}</p>}
+
+                <ul className="mt-5">
+                  {v.recordings.map(({ iv, hits }) => (
+                    <li
+                      key={iv.slug}
+                      className="grid gap-x-10 gap-y-3 border-t border-border py-5 lg:grid-cols-[minmax(0,4fr)_minmax(0,8fr)]"
+                    >
+                      <div>
+                        <Link
+                          to={`/interviews/${iv.slug}`}
+                          className="font-display text-lead leading-snug text-ink transition-colors hover:text-pine"
+                        >
+                          <span className="sr-only">{t(iv.title)}, </span>
+                          {iv.part
+                            ? t({ en: `Part ${iv.part}`, vi: `Phần ${iv.part}` })
+                            : t({ en: "The interview", vi: "Cuộc phỏng vấn" })}
+                        </Link>
+                        <dl className="meta-label mt-1 flex flex-wrap gap-x-5 gap-y-0.5">
+                          <div>
+                            <dt className="sr-only">{t(ui.date)}</dt>
+                            <dd>{t(recordedOn(iv))}</dd>
+                          </div>
+                          <div>
+                            <dt className="sr-only">{t(ui.duration)}</dt>
+                            <dd className="tabular-nums">{t(lengthInWords(durationSeconds(iv.duration)))}</dd>
+                          </div>
+                        </dl>
                       </div>
-                    )}
-                  </div>
-                </div>
-                <div className="md:col-span-5">
-                  <h2 className="font-display text-sub leading-snug transition-colors group-hover:text-pine">
-                    {t(iv.title)}
-                  </h2>
-                  <p className="prose-measure mt-2.5 line-clamp-2 text-ink-soft">
-                    {t(iv.summary)}
-                  </p>
-                </div>
-                <div className="space-y-1.5 md:col-span-3 md:text-right">
-                  <div className="font-display text-lead leading-tight">{iv.interviewee}</div>
-                  <div className="meta-label">
-                    {iv.dateDisplay ??
-                      new Date(iv.date).toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" })}
-                  </div>
-                  <div className="meta-label tabular-nums">{iv.duration}</div>
-                </div>
-              </Link>
-            </li>
-          ))}
-        </ul>
+                      <PassageStrip iv={iv} scale={SHARED_SCALE} className="lg:pt-1" />
+                      {hits.length > 0 && (
+                        <div className="lg:col-start-2">
+                          <p className="meta-label">{t(matchingPassages(hits.length))}</p>
+                          <ul className="mt-1">
+                            {hits.map((h) => (
+                              <Hit key={h.time} slug={iv.slug} hit={h} />
+                            ))}
+                          </ul>
+                        </div>
+                      )}
+                    </li>
+                  ))}
+                </ul>
+              </section>
+            );
+          })}
+        </>
       )}
     </div>
   );

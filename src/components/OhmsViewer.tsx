@@ -1,93 +1,103 @@
+import { useEffect, useState } from "react";
 import { ExternalLink } from "lucide-react";
 import { useLanguage } from "@/contexts/LanguageContext";
 
 /**
- * OhmsViewer — embeds a hosted OHMS (Oral History Metadata Synchronizer) Viewer,
- * the synchronized audio/video + transcript + index player, via <iframe>.
+ * OhmsViewer: frames an OHMS (Oral History Metadata Synchronizer) Viewer page.
+ * Usually that is the static page baked from the interview's XML by
+ * scripts/ohms/build-viewer.mjs; an explicit hosted viewer URL also works.
  *
- * The OHMS Viewer is a separate PHP app that reads one OHMS XML export and serves
- * a URL of the form `https://<host>/viewer.php?cachefile=<name>.xml`. Only a
- * running viewer yields an embeddable URL — an XML file on its own is not
- * embeddable. This component takes that viewer URL and frames it responsively.
+ * The label says what the frame holds today: the recording and its index. No
+ * current export carries a transcript or sync, so nothing here promises one.
  *
- * Two well-known gotchas the viewer host must satisfy for the frame to render:
- *   1. HTTPS — a Vercel (https) page will block an http iframe as mixed content.
- *   2. Framing headers — the host must NOT send `X-Frame-Options: SAMEORIGIN`;
- *      ideally it sends `Content-Security-Policy: frame-ancestors <our-origin>`.
- *      (The uklibraries/ohms-viewer app sets no X-Frame-Options by default, so a
- *      fresh self-hosted install is cross-origin embeddable out of the box.)
+ * Framing gotchas for a hosted viewer: it must be https (an http frame is
+ * blocked as mixed content), and the host must not send
+ * `X-Frame-Options: SAMEORIGIN`; `Content-Security-Policy: frame-ancestors`
+ * naming this site is the right header.
  *
- * When `url` is omitted the component renders a bilingual placeholder, so every
- * interview page is complete now and simply "lights up" once its viewer URL
- * arrives — no layout change required.
+ * Until the framed page fires `load`, a quiet skeleton holds the space: the
+ * baked pages carry the viewer's jQuery stack and take a moment on a slow line.
  */
 type OhmsViewerProps = {
-  /** Hosted OHMS Viewer URL (…/viewer.php?cachefile=<file>.xml). Omit until it exists. */
+  /** Viewer URL. Omit until it exists. */
   url?: string;
   /** Interview title, used for the iframe's accessible name. */
   title: string;
-  /** Optional height override (Tailwind class). Synced viewers need real height. */
+  /** Video recordings (McMorris) say so in the label. */
+  media?: "audio" | "video";
+  /** Optional height override (Tailwind class). */
   heightClass?: string;
 };
 
-const OhmsViewer = ({ url, title, heightClass = "h-[clamp(560px,78vh,880px)]" }: OhmsViewerProps) => {
+const OhmsViewer = ({ url, title, media = "audio", heightClass = "h-[clamp(560px,78vh,880px)]" }: OhmsViewerProps) => {
   const { t } = useLanguage();
+  const [loaded, setLoaded] = useState(false);
+  /* Only a new document is a new load. A passage link changes just the
+     `#segment` hash: the browser moves the framed page to it without reloading
+     (segment-link-shim.js seeks on `hashchange`), so no `load` event follows.
+     Resetting on every URL change left the skeleton over a working player. */
+  const page = url?.split("#")[0];
+  useEffect(() => setLoaded(false), [page]);
 
-  const label = t({
-    en: "Synchronized audio & transcript",
-    vi: "Âm thanh & bản ghi đồng bộ",
-  });
+  const label =
+    media === "video"
+      ? t({ en: "Indexed video", vi: "Video có chỉ mục" })
+      : t({ en: "Indexed audio", vi: "Âm thanh có chỉ mục" });
 
   if (!url) {
     return (
-      <figure className="border border-border bg-card">
-        <figcaption className="flex items-center gap-2.5 border-b border-border px-5 py-3">
-          <span className="h-1.5 w-1.5 rounded-full bg-gold" aria-hidden />
-          <span className="meta-label text-pine">{label}</span>
-        </figcaption>
-        <div className="flex flex-col items-center justify-center gap-2 px-6 py-16 text-center">
-          <p className="font-display text-lg text-foreground">
-            {t({ en: "Synchronized viewer coming soon", vi: "Trình xem đồng bộ sắp ra mắt" })}
-          </p>
-          <p className="max-w-[38ch] text-sm leading-relaxed text-ink-soft">
-            {t({
-              en: "The synchronized audio-and-transcript player for this interview is being prepared. In the meantime you can listen and read below.",
-              vi: "Trình phát âm thanh và bản ghi đồng bộ cho cuộc phỏng vấn này đang được chuẩn bị. Trong lúc chờ, bạn có thể nghe và đọc bên dưới.",
-            })}
-          </p>
-        </div>
+      <figure className="border border-border bg-paper-2">
+        <figcaption className="border-b border-border px-5 py-3 meta-label">{label}</figcaption>
+        <p className="px-6 py-16 text-center text-body text-ink-soft">
+          {t({
+            en: "There is no viewer for this recording yet. The audio can be downloaded above.",
+            vi: "Bản ghi này chưa có trình xem. Bạn có thể tải âm thanh ở phía trên.",
+          })}
+        </p>
       </figure>
     );
   }
 
   return (
-    <figure className="border border-border bg-card">
+    <figure className="border border-border bg-paper-2">
       <figcaption className="flex items-center justify-between gap-3 border-b border-border px-5 py-3">
-        <span className="flex items-center gap-2.5">
-          <span className="h-1.5 w-1.5 rounded-full bg-gold" aria-hidden />
-          <span className="meta-label text-pine">{label}</span>
-        </span>
+        <span className="text-label font-medium text-ink">{label}</span>
         <a
           href={url}
           target="_blank"
           rel="noopener noreferrer"
           className="inline-flex items-center gap-1.5 text-label text-ink-muted transition-colors hover:text-pine"
         >
-          {t({ en: "Open in new tab", vi: "Mở trong tab mới" })}
+          {t({ en: "Open in a new tab", vi: "Mở trong tab mới" })}
           <ExternalLink size={12} aria-hidden />
         </a>
       </figcaption>
-      {/* Paper "mat" around the viewer: the OHMS Viewer's own page background is
-          solid white and otherwise runs flush to the frame edge. Matting it in the
-          frame's paper tone (same as the header bar) gives the embed side/vertical
-          breathing room and reads as a framed archival document rather than an
-          abrupt cutoff — a touch more horizontal gutter than vertical. */}
-      <div className="bg-card px-3 py-3 sm:px-4 sm:py-4 md:px-5">
+      <div className="relative p-3 sm:p-4">
+        {!loaded && (
+          <div
+            role="status"
+            className={`absolute inset-3 flex flex-col gap-6 border border-border bg-paper p-6 sm:inset-4 md:flex-row`}
+          >
+            <span className="sr-only">{t({ en: "Loading the recording", vi: "Đang tải bản ghi" })}</span>
+            <div aria-hidden className="space-y-4 md:w-[45%]">
+              <div className="skeleton-block aspect-video w-full" />
+              <div className="skeleton-block h-4 w-2/3" />
+              <div className="skeleton-block h-4 w-1/2" />
+            </div>
+            <div aria-hidden className="flex-1 space-y-0 border-t border-border">
+              {[0, 1, 2, 3, 4].map((i) => (
+                <div key={i} className="border-b border-border py-4">
+                  <div className="skeleton-block h-4" style={{ width: `${70 - i * 8}%` }} />
+                </div>
+              ))}
+            </div>
+          </div>
+        )}
         <iframe
           src={url}
-          title={t({ en: "Synchronized viewer: ", vi: "Trình xem đồng bộ: " }) + title}
-          className={`w-full ${heightClass} border border-border bg-white`}
-          loading="lazy"
+          title={t({ en: "Indexed recording: ", vi: "Bản ghi có chỉ mục: " }) + title}
+          className={`w-full ${heightClass} border border-border bg-paper`}
+          onLoad={() => setLoaded(true)}
           allow="autoplay; fullscreen; encrypted-media; picture-in-picture"
           referrerPolicy="no-referrer-when-downgrade"
         />

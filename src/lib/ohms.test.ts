@@ -4,13 +4,13 @@ import { describe, expect, it } from "vitest";
 import { formatTimecode, parseOhmsDuration, parseOhmsXml } from "./ohms";
 
 /**
- * Parses the real OHMS exports committed to `public/ohms/` (public Nunn Center
- * samples). They cover the three shapes that matter: a directly-hosted video
+ * Parses upstream OHMS sample exports kept in `src/test/fixtures/ohms/` (Nunn Center
+ * samples, test-only and not deployed). They cover the three shapes that matter: a directly-hosted video
  * with a timecoded transcript, the audio equivalent, and an index-only export
  * whose media lives on a third-party host.
  */
 const fixture = (name: string) =>
-  readFileSync(resolve(__dirname, "../../public/ohms", name), "utf8");
+  readFileSync(resolve(__dirname, "../test/fixtures/ohms", name), "utf8");
 
 describe("parseOhmsDuration", () => {
   it("reads OHMS H:MM:SS durations", () => {

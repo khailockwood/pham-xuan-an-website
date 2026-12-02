@@ -42,7 +42,7 @@ export const LanguageToggle = ({
             "px-2.5 py-1.5 uppercase transition-colors",
             lang === code
               ? onDark
-                ? "bg-gold text-ink"
+                ? "bg-paper text-pine-deep"
                 : "bg-ink text-paper"
               : onDark
                 ? "bg-transparent text-paper/70 hover:text-paper"
