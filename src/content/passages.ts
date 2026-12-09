@@ -70,18 +70,12 @@ export const passageSummary = (total: number, aboutAn: number): Bilingual =>
 
 /** For a recording with no published index (Berman 1a and 1b). */
 export const noIndexLine: Bilingual = {
-  en: "No index has been published for this recording yet, so it has no passages to show. The audio is complete.",
+  en: "No index has been published for this recording yet.",
   // TODO: verify VI
-  vi: "Bản ghi này chưa có chỉ mục được công bố nên chưa có đoạn nào để hiển thị. Phần âm thanh đầy đủ.",
+  vi: "Bản ghi này chưa có chỉ mục được công bố.",
 };
 
-/** For an Ẩn's-own recording, every passage is about him by definition. */
-export const ownWordsLine = (total: number): Bilingual => ({
-  en: `${total} indexed ${total === 1 ? "passage" : "passages"}, all in Ẩn's own words`,
-  // TODO: verify VI
-  vi: `${total} đoạn được lập chỉ mục, tất cả là lời của chính ông Ẩn`,
-});
-
+/** Accessible name for a recording's strip. */
 export const stripLabel = (title: string, total: number): Bilingual => ({
   en: `Indexed passages in ${title}, ${total} in all`,
   // TODO: verify VI
@@ -89,7 +83,7 @@ export const stripLabel = (title: string, total: number): Bilingual => ({
 });
 
 export const stripLegend: Bilingual = {
-  en: "Each bar is one recording, drawn to the same time scale and divided into its indexed passages. In Ẩn's own interviews every passage is filled; in the others, only the passages whose index title names him. Hover over a bar or tab across it to read each passage, and click or tap one to open the recording there.",
+  en: "Each bar is one recording, drawn to the same scale. Filled passages are in Ẩn's own words or name him.",
   // TODO: verify VI
-  vi: "Mỗi thanh là một bản ghi, vẽ theo cùng một thang thời gian và chia thành các đoạn được lập chỉ mục. Các đoạn tô màu là lời ông Ẩn trong các cuộc phỏng vấn của chính ông, hoặc, ở những người khác, là các đoạn có tiêu đề chỉ mục nhắc tên ông. Di chuột hoặc dùng phím Tab trên thanh để đọc từng đoạn. Nhấp hoặc chạm vào một đoạn để mở bản ghi tại đó.",
+  vi: "Mỗi thanh là một bản ghi, vẽ theo cùng một thang. Các đoạn tô màu là lời ông Ẩn hoặc có nhắc tên ông.",
 };

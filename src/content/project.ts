@@ -8,8 +8,8 @@ import ttuLogo from "@/assets/ttu-logo.svg";
    a native reviewer. TODO: have the VI strings reviewed before launch. */
 
 export const standfirst: Bilingual = {
-  en: "A free archive, in English and Vietnamese, of oral history interviews with Phạm Xuân Ẩn and with people who knew him. Readers in Vietnam and the United States work from the same recordings, each in their own language.",
-  vi: "Một kho lưu trữ miễn phí, bằng tiếng Anh và tiếng Việt, gồm các cuộc phỏng vấn lịch sử truyền miệng với Phạm Xuân Ẩn và với những người từng quen biết ông. Độc giả ở Việt Nam và Hoa Kỳ cùng làm việc trên những bản ghi giống nhau, mỗi người bằng ngôn ngữ của mình.",
+  en: "A free archive, in English and Vietnamese, of oral history interviews with Phạm Xuân Ẩn and with people who knew him.",
+  vi: "Một kho lưu trữ miễn phí, bằng tiếng Anh và tiếng Việt, gồm các cuộc phỏng vấn lịch sử truyền miệng với Phạm Xuân Ẩn và với những người từng quen biết ông.",
 };
 
 export const mission: Bilingual = {
@@ -24,14 +24,14 @@ export const methodology: Bilingual = {
 
 /** How a reader actually uses a recording on this site. */
 export const presentation: Bilingual = {
-  en: "Every recording is published through OHMS, the viewer the University of Kentucky built for oral history archives. Each interview is split into indexed segments, each with a title, a synopsis and keywords, so you can read what a stretch of tape covers and jump straight to it. Searching the index returns the moments where a name or subject comes up.",
-  vi: "Mỗi bản ghi được công bố qua OHMS, trình xem do Đại học Kentucky xây dựng cho các kho lưu trữ lịch sử truyền miệng. Mỗi cuộc phỏng vấn được chia thành các đoạn có lập chỉ mục, mỗi đoạn có tiêu đề, tóm lược và từ khóa, để người dùng biết đoạn băng ấy nói về điều gì và chuyển thẳng tới đó. Tìm kiếm trong chỉ mục sẽ trả về những thời điểm một cái tên hay chủ đề được nhắc đến.",
+  en: "Every recording is published through OHMS, the University of Kentucky's viewer for oral history. Each interview is indexed into passages, each with a title, a synopsis and keywords.",
+  vi: "Mỗi bản ghi được công bố qua OHMS, trình xem lịch sử truyền miệng của Đại học Kentucky. Mỗi cuộc phỏng vấn được lập chỉ mục thành các đoạn, mỗi đoạn có tiêu đề, tóm lược và từ khóa.",
 };
 
 /** What the two languages do and do not cover yet. */
 export const bilingualNote: Bilingual = {
-  en: "Everything we wrote for the site is in English and Vietnamese, and the EN / VI toggle in the header switches all of it at once. The recordings stay in the language they were made in. Their index titles are in English for now: none of the current exports carries a Vietnamese index yet.",
-  vi: "Mọi nội dung chúng tôi viết cho trang đều có bằng tiếng Anh và tiếng Việt, và nút EN / VI ở đầu trang chuyển toàn bộ cùng lúc. Các bản ghi giữ nguyên ngôn ngữ lúc được ghi. Tiêu đề chỉ mục hiện chỉ có bằng tiếng Anh, vì chưa bản xuất nào có chỉ mục tiếng Việt.",
+  en: "Everything we wrote for the site is in English and Vietnamese. The recordings stay in the language they were made in, and their index titles are in English for now.",
+  vi: "Mọi nội dung chúng tôi viết cho trang đều có bằng tiếng Anh và tiếng Việt. Các bản ghi giữ nguyên ngôn ngữ lúc được ghi, và tiêu đề chỉ mục hiện chỉ có bằng tiếng Anh.",
 };
 
 /** Named on the site only where the archive's own records name them. */
@@ -41,15 +41,13 @@ export const teamNote: Bilingual = {
 };
 
 export const partnersNote: Bilingual = {
-  en: "Three institutions, in the United States and Vietnam, work on the archive.",
-  vi: "Ba tổ chức, ở Hoa Kỳ và Việt Nam, cùng thực hiện kho lưu trữ.",
+  en: "In the United States and Vietnam.",
+  vi: "Ở Hoa Kỳ và Việt Nam.",
 };
 
 export type Partner = {
   name: Bilingual;
   sub: Bilingual;
-  /** What this institution contributes to the archive. */
-  role: Bilingual;
   href: string;
   /** Bare domain, shown as the outbound destination. */
   go: string;
@@ -61,10 +59,6 @@ export const partners: Partner[] = [
   {
     name: { en: "Dartmouth Digital History Initiative", vi: "Sáng kiến Lịch sử Số Dartmouth" },
     sub: { en: "Dartmouth College", vi: "Đại học Dartmouth" },
-    role: {
-      en: "Leads the project, holds the original recordings, and builds and hosts the archive.",
-      vi: "Chủ trì dự án, lưu giữ các bản ghi gốc, xây dựng và vận hành kho lưu trữ.",
-    },
     href: "https://ddhi.dartmouth.edu/",
     go: "ddhi.dartmouth.edu",
     logo: ddhiLogo,
@@ -73,10 +67,6 @@ export const partners: Partner[] = [
   {
     name: { en: "Vietnam Studies Center", vi: "Trung tâm Nghiên cứu Việt Nam" },
     sub: { en: "Fulbright University Vietnam", vi: "Đại học Fulbright Việt Nam" },
-    role: {
-      en: "Conducts new oral histories in Vietnamese and guides the archive's Vietnamese-language scholarship.",
-      vi: "Thực hiện các cuộc phỏng vấn lịch sử truyền miệng mới bằng tiếng Việt và định hướng phần học thuật tiếng Việt của kho lưu trữ.",
-    },
     href: "https://fulbright.edu.vn/vietnam-studies-center/",
     go: "fulbright.edu.vn",
     logo: fulbrightLogo,
@@ -85,10 +75,6 @@ export const partners: Partner[] = [
   {
     name: { en: "Vietnam Center & Sam Johnson Archive", vi: "Vietnam Center & Sam Johnson Archive" },
     sub: { en: "Texas Tech University", vi: "Đại học Texas Tech" },
-    role: {
-      en: "The archival partner. Its Vietnam Archive is one of the largest collections of Vietnam War material outside the U.S. government.",
-      vi: "Đối tác lưu trữ. Kho Lưu trữ Việt Nam của trung tâm là một trong những bộ sưu tập tư liệu Chiến tranh Việt Nam lớn nhất nằm ngoài chính phủ Mỹ.",
-    },
     href: "https://www.vietnam.ttu.edu/",
     go: "vietnam.ttu.edu",
     logo: ttuLogo,
@@ -103,9 +89,9 @@ export const citeNote: Bilingual = {
 
 /** How to cite one moment rather than a whole recording. */
 export const citeLinkNote: Bilingual = {
-  en: "Every indexed passage has a link of its own, under \"Direct segment link\" in the player, so a citation can point to the exact moment.",
+  en: "To cite one moment, use the passage's \"Direct segment link\" in the player.",
   // TODO: verify VI
-  vi: "Mỗi đoạn được lập chỉ mục có đường dẫn riêng, ở mục \"Direct segment link\" trong trình phát, để trích dẫn có thể trỏ đúng thời điểm thay vì cả bản ghi.",
+  vi: "Để trích dẫn một thời điểm, dùng \"Direct segment link\" của đoạn đó trong trình phát.",
 };
 
 export const cite: Bilingual = {
@@ -129,9 +115,9 @@ export const collectionNote = (n: {
   /** Indexed segments across every export. */
   segments: number;
 }): Bilingual => ({
-  en: `${n.recordings} recordings with ${n.people} people, ${n.hours} hours ${n.minutes} minutes in all, indexed into ${n.segments} passages. The 2005 sessions are conversations with Ẩn himself, recorded the year before he died. The project recorded the rest, with people who knew him.`,
+  en: `${n.recordings} recordings with ${n.people} people, ${n.hours} hours ${n.minutes} minutes in all, indexed into ${n.segments} passages. The 2005 sessions are conversations with Ẩn himself, recorded the year before he died. The rest are about Ẩn, recorded with those close to or related to him.`,
   // TODO: verify VI
-  vi: `${n.recordings} bản ghi với ${n.people} người, tổng cộng ${n.hours} giờ ${n.minutes} phút, được lập chỉ mục thành ${n.segments} đoạn. Các buổi ghi năm 2005 là những cuộc trò chuyện với chính ông Ẩn, được ghi một năm trước khi ông mất. Số còn lại do dự án ghi, với những người từng quen biết ông.`,
+  vi: `${n.recordings} bản ghi với ${n.people} người, tổng cộng ${n.hours} giờ ${n.minutes} phút, được lập chỉ mục thành ${n.segments} đoạn. Các buổi ghi năm 2005 là những cuộc trò chuyện với chính ông Ẩn, được ghi một năm trước khi ông mất. Các bản ghi còn lại nói về ông Ẩn, được ghi với những người thân cận hoặc họ hàng của ông.`,
 });
 
 /** Stated on the voice whose recordings are only partly indexed, so a passage
@@ -199,9 +185,9 @@ export const passagesLabel = (count: number): Bilingual => ({
  * ------------------------------------------------------------------------- */
 
 export const interviewsDek: Bilingual = {
-  en: "Every recording in the archive, grouped by voice: Ẩn's own interviews first, then the people who knew him. Each bar shows where in a recording he comes up.",
+  en: "Ẩn's own interviews, then the people who knew him.",
   // TODO: verify VI
-  vi: "Mọi bản ghi trong kho lưu trữ, xếp theo người kể: các cuộc phỏng vấn chính ông Ẩn trước, sau đó là những người từng quen biết ông. Mỗi thanh cho thấy ông được nhắc đến ở đâu trong bản ghi.",
+  vi: "Các cuộc phỏng vấn chính ông Ẩn, sau đó là những người từng quen biết ông.",
 };
 
 export const resultCount = (n: number): Bilingual => ({

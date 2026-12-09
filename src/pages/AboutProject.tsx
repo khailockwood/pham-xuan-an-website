@@ -153,7 +153,7 @@ const AboutProject = () => {
           <p>{t(methodology)}</p>
         </Spread>
 
-        <Spread title={{ en: "How to read a recording", vi: "Cách đọc một bản ghi" }}>
+        <Spread title={{ en: "The recordings", vi: "Các bản ghi" }}>
           <p>{t(presentation)}</p>
           <Link
             to="/interviews"

@@ -32,21 +32,20 @@ export const ui = {
   search: { en: "A name, a place, a word someone said", vi: "Một cái tên, một địa danh, một lời đã nói" },
   // TODO: verify VI
   searchScope: {
-    en: "Searches what is said in every indexed passage: its partial transcript, synopsis and keywords, as well as names and titles. Full transcripts are not published yet.",
-    vi: "Tìm trong những gì được nói ở mỗi đoạn đã lập chỉ mục: bản ghi lời một phần, tóm tắt và từ khóa, cùng với tên và tiêu đề. Bản ghi lời đầy đủ chưa được công bố.",
+    en: "Covers names, titles and the index of every passage. Full transcripts are not published yet.",
+    vi: "Tìm trong tên, tiêu đề và chỉ mục của từng đoạn. Bản ghi lời đầy đủ chưa được công bố.",
   },
   // TODO: verify VI
   searchLoading: { en: "Loading the passage text", vi: "Đang tải nội dung các đoạn" },
   // TODO: verify VI
   searchFailed: {
-    en: "The passage text could not be loaded, so this search covers names and titles only. Reload the page to try again.",
-    vi: "Không tải được nội dung các đoạn, nên tìm kiếm này chỉ gồm tên và tiêu đề. Hãy tải lại trang để thử lại.",
+    en: "The passage text could not be loaded. This search covers names and titles only.",
+    vi: "Không tải được nội dung các đoạn. Tìm kiếm này chỉ gồm tên và tiêu đề.",
   },
   searchLabel: { en: "Search the interviews", vi: "Tìm trong các cuộc phỏng vấn" },
   noResults: {
-    en: "No recording matches that search. Try a surname, or a topic such as Reuters or Time.",
-    // TODO: verify VI
-    vi: "Không có bản ghi nào khớp với từ khóa này. Hãy thử một họ, hoặc một chủ đề như Reuters hay Time.",
+    en: "No recording matches that search.",
+    vi: "Không có bản ghi nào khớp với từ khóa này.",
   },
   loading: { en: "Loading the page", vi: "Đang tải trang" },
   backTo: { en: "Back to", vi: "Quay lại" },
@@ -56,9 +55,9 @@ export const ui = {
   subject: { en: "Subject", vi: "Chủ đề" },
   message: { en: "Message", vi: "Tin nhắn" },
   sent: {
-    en: "Your email app should now be open with the message ready to send. Nothing has been sent yet.",
+    en: "The message is in your email app. It has not been sent yet.",
     // TODO: verify VI
-    vi: "Ứng dụng thư của bạn sẽ mở với tin nhắn đã soạn sẵn. Tin nhắn chưa được gửi đi.",
+    vi: "Tin nhắn đã ở trong ứng dụng thư của bạn. Tin nhắn chưa được gửi đi.",
   },
   footerRights: {
     en: "An oral history and digital humanities project.",
@@ -71,28 +70,28 @@ export const ui = {
 };
 
 export const contactIntro: Bilingual = {
-  en: "We welcome inquiries from researchers, journalists, family members, and anyone with material to contribute. The form opens your own email app with the message filled in; this site does not send or store it.",
+  en: "We welcome inquiries from researchers, journalists, family members, and anyone with material to contribute. The form opens your email app; this site does not send or store anything.",
   // TODO: verify VI
-  vi: "Chúng tôi hoan nghênh thư từ các nhà nghiên cứu, nhà báo, gia đình và bất kỳ ai có tư liệu muốn đóng góp. Biểu mẫu sẽ mở ứng dụng thư của chính bạn với nội dung đã điền sẵn; trang web này không gửi hay lưu tin nhắn.",
+  vi: "Chúng tôi hoan nghênh thư từ các nhà nghiên cứu, nhà báo, gia đình và bất kỳ ai có tư liệu muốn đóng góp. Biểu mẫu sẽ mở ứng dụng thư của bạn; trang web này không gửi hay lưu gì cả.",
 };
 
 /* Contact form errors, keyed by what each check in
-   Contact.tsx returns. Each says what is wrong and what to do. TODO: verify VI */
+   Contact.tsx returns. Each says what is wrong. TODO: verify VI */
 export const contactErrors = {
   nameMissing: { en: "Enter your name.", vi: "Vui lòng nhập họ tên." },
   nameLong: { en: "Keep your name under 100 characters.", vi: "Họ tên cần ngắn hơn 100 ký tự." },
-  emailMissing: { en: "Enter your email address so we can reply.", vi: "Vui lòng nhập email để chúng tôi có thể trả lời." },
+  emailMissing: { en: "Enter your email address.", vi: "Vui lòng nhập email." },
   emailInvalid: {
-    en: "That email address looks incomplete. Check it has an @ and a domain, like name@example.org.",
-    vi: "Địa chỉ email này có vẻ chưa đầy đủ. Hãy kiểm tra có ký tự @ và tên miền, ví dụ name@example.org.",
+    en: "That email address looks incomplete.",
+    vi: "Địa chỉ email này có vẻ chưa đầy đủ.",
   },
   emailLong: { en: "Keep the email address under 255 characters.", vi: "Địa chỉ email cần ngắn hơn 255 ký tự." },
-  subjectMissing: { en: "Add a subject, a few words is enough.", vi: "Vui lòng thêm chủ đề, vài chữ là đủ." },
+  subjectMissing: { en: "Add a subject.", vi: "Vui lòng thêm chủ đề." },
   subjectLong: { en: "Keep the subject under 150 characters.", vi: "Chủ đề cần ngắn hơn 150 ký tự." },
   messageMissing: { en: "Write your message before sending.", vi: "Vui lòng viết tin nhắn trước khi gửi." },
   messageLong: {
-    en: "Keep the message under 2,000 characters, or send the rest in a second email.",
-    vi: "Tin nhắn cần ngắn hơn 2.000 ký tự, hoặc gửi phần còn lại trong một email khác.",
+    en: "Keep the message under 2,000 characters.",
+    vi: "Tin nhắn cần ngắn hơn 2.000 ký tự.",
   },
 } satisfies Record<string, Bilingual>;
 

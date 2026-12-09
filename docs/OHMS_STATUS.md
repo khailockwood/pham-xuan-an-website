@@ -68,8 +68,9 @@ requires no login or VPN.
 - **Index-only.** No `<transcript>` and no `<sync>` in any export, so the player shows a
   browsable, searchable index rather than a transcript that follows the audio. If
   transcripts are added in OHMS, re-export and the player picks them up automatically.
-- **`interview42211`** (Morrow part 4) is dated `2026-12-30` — a future date, out of
-  sequence with parts 1–3 (Oct–Dec 2025). Probably should be `2025-12-30`.
+- **`interview42211`** (Morrow part 4) was exported dated `2026-12-30`. It was
+  corrected to `2025-12-30` here (December 2026) in the XML and the baked page. Fix it
+  in OHMS too, or the next export brings the wrong date back.
 - **`duration` is `00:00:00`** in interview36980 (Miller), 36981/36982 (McMorris), and
   42707 (Cloud). Those four durations in `interviews.ts` were instead read from the
   media files' own headers — MP3 frame/Xing headers and MP4 `mvhd` — a method verified

@@ -112,9 +112,9 @@ const BibliographyEntry = () => {
               {s.id === "summary" && source.summaryFrom === "abstract" && (
                 <p className="meta-label mt-3">
                   {t({
-                    en: "This is the abstract from the catalogue record. The project's own summary is not written yet.",
+                    en: "From the catalogue record. The project's summary is not written yet.",
                     // TODO: verify VI
-                    vi: "Đây là phần tóm lược trong hồ sơ danh mục. Bản tóm tắt của dự án chưa được viết.",
+                    vi: "Từ hồ sơ danh mục. Bản tóm tắt của dự án chưa được viết.",
                   })}
                 </p>
               )}
@@ -123,9 +123,9 @@ const BibliographyEntry = () => {
           {(source.summaryFrom === "project" || source.context.en) && (
             <p className="meta-label border-t border-border pt-4">
               {t({
-                en: "The project's researchers wrote the summary and context. They are not part of the source.",
+                en: "Summary and context by the project's researchers.",
                 // TODO: verify VI
-                vi: "Phần tóm tắt và bối cảnh do các nhà nghiên cứu của dự án viết, không thuộc về nguồn này.",
+                vi: "Tóm tắt và bối cảnh do các nhà nghiên cứu của dự án viết.",
               })}
             </p>
           )}
@@ -149,9 +149,9 @@ const BibliographyEntry = () => {
             {source.citationBuilt && (
               <p className="meta-label mt-2">
                 {t({
-                  en: "Built from the catalogue record. Check it against the source before use.",
+                  en: "Built from the catalogue record. Verify it before citing.",
                   // TODO: verify VI
-                  vi: "Được tạo từ hồ sơ danh mục. Hãy đối chiếu với nguồn trước khi sử dụng.",
+                  vi: "Được tạo từ hồ sơ danh mục. Hãy kiểm tra trước khi trích dẫn.",
                 })}
               </p>
             )}

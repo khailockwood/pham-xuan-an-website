@@ -109,9 +109,9 @@ const InterviewDetail = () => {
           {indexed && (
             <p className="meta-label">
               {t({
-                en: "Filled passages concern Ẩn. Select one to play from there.",
+                en: "Filled passages concern Ẩn.",
                 // TODO: verify VI
-                vi: "Các đoạn tô màu liên quan đến ông Ẩn. Chọn một đoạn để nghe từ đó.",
+                vi: "Các đoạn tô màu liên quan đến ông Ẩn.",
               })}
             </p>
           )}

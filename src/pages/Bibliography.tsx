@@ -8,18 +8,15 @@ import {
   bibliographyDek,
   bibliographyNote,
   bibliographyTitle,
-  chartHeading,
-  chartNote,
   sources,
   type Source,
 } from "@/content/bibliography";
-import { PublicationChart } from "@/components/PublicationChart";
 import { Input } from "@/components/ui/input";
 import { fold, queryWords } from "@/lib/passage-search";
 import { cn } from "@/lib/utils";
 
-/* The bibliography, built to grow from two sources to hundreds: a chart of
-   when each appeared against his life, filters by decade, kind and language,
+/* The bibliography, built to grow from two sources to hundreds: filters by
+   decade, kind and language,
    a search over everything the project wrote about each source, and the
    register itself grouped by decade, oldest first. */
 
@@ -88,18 +85,6 @@ const Bibliography = () => {
       <p className="prose-measure mt-5 font-display text-lead text-ink-soft">{t(bibliographyDek)}</p>
       <p className="prose-measure mt-5 text-ink-soft">{t(bibliographyNote)}</p>
 
-      {/* ---------- When each appeared ---------- */}
-      <figure className="mt-stack">
-        <figcaption>
-          <h2 className="font-display text-sub">{t(chartHeading)}</h2>
-          <p className="meta-label mt-1 max-w-[40rem]">{t(chartNote)}</p>
-        </figcaption>
-        <div className="mt-6 overflow-x-auto">
-          <div className="min-w-[40rem]">
-            <PublicationChart sources={sources} decade={typeof decade === "number" ? decade : null} />
-          </div>
-        </div>
-      </figure>
 
       {/* ---------- Filters ---------- */}
       <div className="mt-10 grid gap-x-10 gap-y-6 border-y border-border py-6 lg:grid-cols-[minmax(0,4fr)_minmax(0,8fr)]">
@@ -174,9 +159,8 @@ const Bibliography = () => {
       {groups.length === 0 ? (
         <p className="prose-measure mt-10 text-ink-soft">
           {t({
-            en: "No source matches. Clear a filter, or search for an author's surname.",
-            // TODO: verify VI
-            vi: "Không có nguồn nào phù hợp. Hãy bỏ bớt một bộ lọc, hoặc tìm theo họ của tác giả.",
+            en: "No source matches.",
+            vi: "Không có nguồn nào phù hợp.",
           })}
         </p>
       ) : (

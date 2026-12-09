@@ -23,15 +23,15 @@ export const exhibits: Exhibit[] = [
     slug: "the-double-life",
     title: { en: "Mapping a divided career", vi: "Bản đồ một sự nghiệp bị chia đôi" },
     dek: {
-      en: "A data visualization of where Ẩn filed from and when, set against what he was sending to Hanoi in the same years.",
+      en: "A data visualization of where and when Ẩn filed his stories, alongside what he was sending to Hanoi in the same years.",
       // TODO: verify VI
-      vi: "Một trực quan hóa dữ liệu về nơi và thời điểm ông Ẩn gửi bài, đối chiếu với những gì ông chuyển về Hà Nội trong cùng những năm đó.",
+      vi: "Một trực quan hóa dữ liệu về nơi và thời điểm ông Ẩn gửi bài, cùng với những gì ông chuyển về Hà Nội trong cùng những năm đó.",
     },
     published: false,
     cover: exhibitViz1,
     body: {
-      en: "For nearly two decades Phạm Xuân Ẩn filed for the American press in Saigon and reported to Hanoi at the same time. This exhibit sets his colleagues' recollections alongside the documentary record and his own account, given late in his life.\n\nAn maintained to the end that he had betrayed no one. The interviews gathered here let visitors weigh that claim against what the people around him say.",
-      vi: "Trong gần hai thập kỷ, Phạm Xuân Ẩn vừa viết bài cho báo chí Mỹ tại Sài Gòn vừa báo cáo về Hà Nội. Triển lãm này đặt ký ức của các đồng nghiệp bên cạnh tư liệu lưu trữ và lời kể của chính ông những năm cuối đời.\n\nÔng Ẩn khẳng định đến cuối đời rằng mình không phản bội ai. Các cuộc phỏng vấn tập hợp tại đây để người xem tự đối chiếu lời khẳng định ấy với những gì người quanh ông kể lại.",
+      en: "For nearly two decades Phạm Xuân Ẩn filed for the American press in Saigon and reported to Hanoi at the same time. This exhibit sets his colleagues' recollections alongside the documentary record and his own account, given late in his life.\n\nAn maintained to the end that he had betrayed no one. The interviews gathered here record what the people around him say about that claim.",
+      vi: "Trong gần hai thập kỷ, Phạm Xuân Ẩn vừa viết bài cho báo chí Mỹ tại Sài Gòn vừa báo cáo về Hà Nội. Triển lãm này đặt ký ức của các đồng nghiệp bên cạnh tư liệu lưu trữ và lời kể của chính ông những năm cuối đời.\n\nÔng Ẩn khẳng định đến cuối đời rằng mình không phản bội ai. Các cuộc phỏng vấn tập hợp tại đây ghi lại những gì người quanh ông nói về lời khẳng định ấy.",
     },
   },
   {

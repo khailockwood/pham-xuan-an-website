@@ -11,9 +11,9 @@ export const bibliographyDek: Bilingual = {
 };
 
 export const bibliographyNote: Bilingual = {
-  en: "The Dartmouth Digital History Initiative and Fulbright teams are compiling the bibliography in English and Vietnamese, so that the recordings in this archive can be read against what has been written. Each entry carries the project's own summary and context where they have been written; where they have not, the entry says so, or shows the catalogue's abstract and labels it as such.",
+  en: "The Dartmouth Digital History Initiative and Fulbright teams are compiling the bibliography in English and Vietnamese.",
   // TODO: verify VI
-  vi: "Nhóm Sáng kiến Lịch sử Số Dartmouth và nhóm Fulbright đang biên soạn thư mục bằng tiếng Anh và tiếng Việt, để người đọc có thể đối chiếu các bản ghi trong kho lưu trữ này với những gì đã được viết. Mỗi mục có phần tóm tắt và bối cảnh do dự án viết, nếu đã có; nếu chưa có, mục đó sẽ ghi rõ, hoặc hiển thị phần tóm lược trong danh mục và ghi chú như vậy.",
+  vi: "Nhóm Sáng kiến Lịch sử Số Dartmouth và nhóm Fulbright đang biên soạn thư mục bằng tiếng Anh và tiếng Việt.",
 }
 
 /* One record per source. The two books written up first are kept by hand
@@ -153,23 +153,11 @@ const curatedKeys = new Set(curated.map((c) => c.zotero));
 export const sources: Source[] = [...curated, ...zoteroSources.filter((z) => !curatedKeys.has(z.zotero)).map(fromZotero)];
 
 /* ------------------------------------------------------------------------- *
- * The written record against his life
+ * Publication year and his life dates
  * ------------------------------------------------------------------------- */
 
 /** Birth and death years, as in `bio.ts` lifeDates. */
-export const LIFE = { born: 1927, died: 2006 };
-
-export const chartHeading: Bilingual = {
-  en: "When each source was published, against his life",
-  // TODO: verify VI
-  vi: "Thời điểm mỗi nguồn được xuất bản, so với cuộc đời ông",
-};
-
-export const chartNote: Bilingual = {
-  en: "The rule at the top is his life, 1927 to 2006, with the years of the double record marked. Each square below is one source, stacked over the year it appeared. Choose a decade to list only its sources.",
-  // TODO: verify VI
-  vi: "Đường kẻ phía trên là cuộc đời ông, từ 1927 đến 2006, có đánh dấu những năm của hai mặt cuộc đời. Mỗi ô vuông bên dưới là một nguồn, xếp chồng trên năm nó ra đời. Chọn một thập niên để chỉ liệt kê các nguồn của thập niên đó.",
-};
+const LIFE = { born: 1927, died: 2006 };
 
 /** Where a publication year sits relative to his death. Arithmetic only. */
 export const afterDeath = (year: number): Bilingual => {
