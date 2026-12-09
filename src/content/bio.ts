@@ -152,30 +152,18 @@ export const doubleRecord: RecordYear[] = [
 --------------------------------------------------------------------------- */
 export type RecordSide = "seen" | "both" | "also";
 
-export const recordModes: { side: RecordSide; label: Bilingual; note: Bilingual }[] = [
+export const recordModes: { side: RecordSide; label: Bilingual }[] = [
   {
     side: "seen",
     label: recordHeads.seen,
-    note: {
-      en: "What the Saigon press corps could see at the time, in more detail.",
-      vi: "Những gì giới báo chí Sài Gòn thấy được khi đó, chi tiết hơn.",
-    },
   },
   {
     side: "both",
     label: { en: "Both sides", vi: "Cả hai mặt" },
-    note: {
-      en: "Read as one chronology. Only 1975 has an entry on both sides.",
-      vi: "Đọc như một biên niên. Chỉ năm 1975 có sự kiện ở cả hai bên.",
-    },
   },
   {
     side: "also",
     label: recordHeads.also,
-    note: {
-      en: "What his colleagues learned only after the war, in more detail.",
-      vi: "Những gì các đồng nghiệp chỉ biết sau chiến tranh, chi tiết hơn.",
-    },
   },
 ];
 

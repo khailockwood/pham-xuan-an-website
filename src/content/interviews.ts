@@ -187,10 +187,7 @@ export const interviews: Interview[] = [
     part: "4",
     interviewee: "Michael Morrow",
     interviewer: "Joanna Jou",
-    /* Exactly as the OHMS export has it. Parts 1 to 3 are dated Oct to Dec
-       2025, so this is probably 2025-12-30; fix it in the export and re-run
-       `npm run ohms:index`, not here. TODO: confirm with the project. */
-    date: "2026-12-30",
+    date: "2025-12-30",
     duration: "03:58:11",
     originalLanguage: "en",
     summary: {

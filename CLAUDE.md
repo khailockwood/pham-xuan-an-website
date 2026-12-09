@@ -1,392 +1,347 @@
 # The Pham Xuan An Project
 
-A bilingual (English / Vietnamese) digital-humanities **oral history archive** about
-**Phạm Xuân Ẩn** (1927–2006) — the Saigon correspondent for Reuters, the New York
-Herald Tribune, and Time who was, at the same time, an intelligence officer for
-North Vietnam under the name **Hai Trung**. His colleagues in the press corps
-learned of it only after the war.
+A bilingual (English / Vietnamese) oral history archive about **Phạm Xuân Ẩn**
+(1927–2006): Saigon correspondent for Reuters, the New York Herald Tribune and
+Time, and at the same time an intelligence officer for North Vietnam under the
+name **Hai Trung**. His press colleagues learned of it only after the war.
 
-Produced by the **Dartmouth Digital History Initiative (DDHI)** with the **Vietnam
-Studies Center at Fulbright University Vietnam**; archival partner is **Texas Tech
-University's Vietnam Center & Sam Johnson Vietnam Archive**.
+Produced by the **Dartmouth Digital History Initiative (DDHI)** with the
+**Vietnam Studies Center at Fulbright University Vietnam**. The archival partner
+is **Texas Tech University's Vietnam Center & Sam Johnson Vietnam Archive**.
+Product intent lives in `PRODUCT.md`, visual identity in `DESIGN.md`, live OHMS
+state in `docs/OHMS_STATUS.md`.
 
 > This is a public repository. Keep internal infrastructure, hostnames, account
-> identifiers, and individual staff names out of it — those belong in private notes.
+> identifiers and individual staff names out of it.
+
+## Contents
+
+1. Working rules
+2. Commands
+3. How the site is built
+4. Writing copy
+5. Design system
+6. Pages
+7. Interviews: the OHMS pipeline
+8. Bibliography: the Zotero pipeline
+9. Open data issues
 
 ---
 
-## Commands
+## 1. Working rules
+
+- **Git is the owner's job.** Do not run `git add`, `git commit`, `git reset` or
+  create branches. Leave changes unstaged and report the file list.
+- **Done means** `npm run build` and `npm test` pass, and `npm run lint` shows
+  0 errors (2 `react-refresh` warnings are expected).
+- Use the `frontend-design` skill for visual or UI work, and check the VI toggle
+  visually after any type change.
+- `design-system/` is synced with a claude.ai Design System project. Sync one
+  component at a time, never wholesale.
+- Decisions marked **(owner)** below were made by the repo owner. Do not
+  reverse them.
+
+## 2. Commands
 
 ```bash
-npm install        # npm only — do not reintroduce bun or a second lockfile
+npm install        # npm only: no bun, no second lockfile. Node 20+
 npm run dev        # http://localhost:8080
 npm run build      # static output in dist/
 npm run preview    # serve the production build
 npm run lint
 npm test           # vitest, single run
-npm run ohms:build # re-bake the OHMS viewer pages (needs PHP 8 + git)
+npm run ohms:build # re-bake the OHMS viewer pages (needs PHP 8 + git); also runs ohms:index
 npm run ohms:index # regenerate src/content/ohms-index.ts and public/ohms-search.json (no PHP)
 npm run bib:import -- "/path/to/library.rdf"  # regenerate the bibliography from Zotero
 ```
 
-Node 20+.
+## 3. How the site is built
 
-**Verification gates before calling work done:** `npm run build` and `npm test`.
-`npm run lint` reports 0 errors and 2 `react-refresh` warnings; keep it at 0 errors.
+A **fully static React SPA**: Vite, React, TypeScript, Tailwind, shadcn/ui. No
+backend, database or server code at runtime; it deploys as plain files to any
+static host. The SPA routing configs (`vercel.json`, `netlify.toml`,
+`public/_redirects`) must stay, or deep links 404. Every page but the homepage
+is lazy-loaded.
 
----
+Content that looks dynamic is baked at build time and committed (sections 7
+and 8). **Generated files, never hand-edit:** `src/content/ohms-index.ts`,
+`src/content/sources.generated.ts`, `public/ohms-search.json`,
+`public/ohms-viewer/`.
 
-## Architecture
+```
+src/
+  content/        all copy (section 4) plus passages.ts (strip data)
+  contexts/       LanguageContext.tsx: Lang, Bilingual, t()
+  components/     Layout, LanguageToggle, Partners, PassageStrip, LegalPage,
+                  OhmsViewer (iframe), OhmsNativePlayer, ui/
+  pages/          one file per route
+  lib/            ohms.ts (XML parser), ohms-highlights.ts (reads the baked
+                  index), passage-search.ts; each with a test
+  test/fixtures/  upstream OHMS sample XML, test-only
+  index.css       design tokens and utility classes
+public/
+  media/          hero loop and poster
+  ohms/           OHMS XML exports: the source of truth for interviews
+  ohms-viewer/    baked viewer pages (generated)
+scripts/ohms/     build-viewer.mjs, build-index.mjs, search-shim.js,
+                  segment-link-shim.js, embed.css
+scripts/zotero/   import-bibliography.mjs
+design-system/    standalone token and component preview pages
+```
 
-A **fully static React SPA** — Vite + React + TypeScript + Tailwind + shadcn/ui.
-No backend, no database, no server-side code at runtime. It deploys as plain files
-to any static host; SPA routing configs (`vercel.json`, `netlify.toml`,
-`public/_redirects`) are committed and must stay, or deep links 404.
+## 4. Writing copy
 
----
-
-## Content conventions
-
-**Every user-facing string is bilingual.** The type is `Bilingual = { en, vi }`
-(`src/contexts/LanguageContext.tsx`), rendered through `t()`:
+**Every user-facing string is bilingual**: `Bilingual = { en, vi }`, rendered
+with `t()`. Never hardcode English. If a Vietnamese translation is uncertain,
+supply one anyway and mark it `// TODO: verify VI`.
 
 ```ts
 t({ en: "Listen to the interviews", vi: "Nghe các cuộc phỏng vấn" })
 ```
 
-Never hardcode English. If a Vietnamese translation is uncertain, still supply one
-and mark it `// TODO: verify VI` — several already carry that marker.
+Copy lives in `src/content/`, not in components: `site.ts` (nav, shared UI),
+`bio.ts` (biography and the double record), `project.ts` (mission, citation,
+collection), `interviews.ts`, `bibliography.ts`, `exhibits.ts`, `legal.ts`.
 
-Copy lives in `src/content/*`, not inside components: `site.ts` (nav, shared UI
-strings), `bio.ts` (biography, life dates, the double record), `project.ts` (mission, citation),
-`exhibits.ts`, `interviews.ts`, `bibliography.ts`. Edit copy there.
+House style for words:
+- **No em dashes** in user-facing strings; rewrite the sentence. En dashes in
+  ranges (1927–2006) stay.
+- **Headings state a fact**, not an aphorism.
+- **Don't over-explain** (owner). No instructions on how to use the page and no
+  captions explaining what a visible element means. Keep a note only when it
+  carries a fact the reader needs: provenance, a privacy statement, a gap.
+- No phrasing about reading one record "against" another.
+- Facts as separate elements, never joined with middle dots (`A · B · C`).
+- **Dates print from the ISO string** (`recordedOn` in `interviews.ts`), never
+  through `new Date(iso)`, which shifts a day for readers west of UTC.
+- Statements about real people (relations, the double record) rest on a source
+  and name the author where it is one person's account.
 
-Vietnamese stacks diacritics (ẩ, ữ, ọ). **Only use fonts with a full Vietnamese
-subset**, and check the VI toggle visually after any type change. This is why the
-mono face is IBM Plex Mono rather than Cutive Mono — Cutive ships no `vietnamese`
-subset and fell back mid-word, including inside "Phạm Xuân Ẩn" itself.
+## 5. Design system
 
----
+Tokens are HSL custom properties in `src/index.css`, mapped to Tailwind in
+`tailwind.config.ts`. `design-system/` and the baked OHMS skin
+(`scripts/ohms/embed.css`) repeat the hexes and must be kept in step.
 
-## Design system
+| token       | hex       | role                                          |
+|-------------|-----------|-----------------------------------------------|
+| `paper`     | `#F7F9F8` | page ground: cool off-white, faint pine cast  |
+| `paper-2`   | `#ECF0EE` | recessed bands, panels, skeletons             |
+| `ink`       | `#151918` | primary text, 16.8:1 on paper                 |
+| `ink-soft`  | `#2E3834` | secondary prose, 11.5:1                       |
+| `ink-muted` | `#585F5D` | metadata, captions, 6.2:1 (5.7:1 on paper-2)  |
+| `pine`      | `#00693E` | accent, links, primary buttons, 6.4:1         |
+| `pine-deep` | `#06371F` | masthead, footer, scrim over footage          |
+| `pine-pale` | `#BFE3CF` | type on pine-deep only, 9.6:1 there           |
 
-Tokens live in `src/index.css` (HSL custom properties) and are mapped to Tailwind
-utilities in `tailwind.config.ts`. `design-system/` holds standalone preview pages
-and mirrors the same tokens.
+Hairline `#D1D7D4`, control rule `#7A8580`.
 
-**Palette**: a cool off-white ground and Dartmouth pine. No gold:
+**Colour rules (owner).** The ground is never pure white (retired December
+2026) and never cream, tan or beige (retired October 2026). **No gold
+anywhere** (retired December 2026). Green is spent on deliberate bands: the
+masthead, the footer and the hero scrim. Primary actions are solid pine
+buttons on light grounds; on dark grounds the accent is pine-pale.
 
-| token         | hex       | role                                        |
-|---------------|-----------|---------------------------------------------|
-| `paper`       | `#F7F9F8` | page ground (dominant), cool, faint pine cast |
-| `paper-2`     | `#ECF0EE` | recessed bands, panels, skeletons           |
-| `ink`         | `#151918` | primary text: 16.8:1 on paper               |
-| `ink-soft`    | `#2E3834` | secondary prose: 11.5:1                     |
-| `ink-muted`   | `#585F5D` | metadata, captions: 6.2:1 (5.7:1 on paper-2) |
-| `pine`        | `#00693E` | institutional accent, links                 |
-| `pine-deep`   | `#06371F` | masthead, footer, scrim over footage        |
-| `pine-pale`   | `#BFE3CF` | secondary type on pine-deep only — 9.6:1 there |
-
-The ground is **a cool off-white, never pure white and never cream, tan or beige**.
-Pure `#FFFFFF` was retired as the ground in December 2026 (owner), the warm tones
-in October 2026; neither comes back. Pine is `#00693E` at 6.4:1 on paper; the hairline is
-`#D1D7D4`, the control rule `#7A8580`. The ground tokens keep the names
-`paper` / `paper-2`; the baked OHMS viewer skin (`scripts/ohms/embed.css`)
-repeats these hexes and must be kept in step. Green is spent on deliberate bands —
-the masthead, the footer, and the scrim over the hero footage — not scattered
-through the body. **Gold is retired** (owner, December 2026): no gold fills,
-rules, text or halos anywhere. Primary actions on a light ground are solid pine
-buttons; on dark grounds the accent is pine-pale.
-
-**Contrast rules that are load-bearing — do not "simplify" these away:**
-- `ink-muted` is a solid third rank precisely because alpha-fading `ink-soft` to
-  `/45…/65` landed between 2.4:1 and 4.0:1 and failed AA.
-- `border-border` is a 1.38:1 hairline for separating records in a register. A real
-  control boundary (input, button, filter chip) needs `border-strong` (3.6:1 on paper,
-  3.3:1 on paper-2) per
+**Contrast rules that are load-bearing; do not simplify them away:**
+- `ink-muted` is its own colour because fading `ink-soft` with alpha landed at
+  2.4–4.0:1 and failed AA.
+- `border-border` (1.38:1) only separates records. A control boundary (input,
+  button, chip) needs `border-strong` (3.6:1 on paper, 3.3:1 on paper-2), per
   WCAG 1.4.11.
-- The focus ring is two layers on purpose: no single palette colour clears 3:1
-  against both paper and pine-deep, so an ink outline carries light grounds, a
-  pine-pale halo carries dark ones, and the outline inverts inside `.on-dark`.
+- The focus ring has two layers because no single colour clears 3:1 on both
+  paper and pine-deep: an ink outline for light grounds, a pine-pale halo for
+  dark ones, inverted inside `.on-dark`.
 
-**Type** — `Newsreader` (display serif), `IBM Plex Sans` (body/UI), `IBM Plex Mono`
-(machine values only). Named ranks in `tailwind.config.ts`: `micro` `label` `body`
-`lead` `sub` `head` `title` `masthead`. Names are roles, not sizes.
+**Type.** `Newsreader` (display serif), `IBM Plex Sans` (body and UI), `IBM
+Plex Mono` (machine values only). Use only fonts with a full `vietnamese`
+subset: Cutive Mono was dropped because it fell back mid-word inside "Phạm
+Xuân Ẩn". Size ranks are roles: `micro label body lead sub head title
+masthead`. Spacing ranks: `gutter` 28px, `stack` 44px (heading to content),
+`section` / `section-lg` 80 / 88px.
 
-Utility classes in `index.css`:
-- `.mono-label` — **machine-typed values only**: timecodes, record identifiers.
-  It is not the metadata voice; tracked-out mono is the wrong register for anything
-  a person reads as prose.
-- `.meta-label` — the metadata voice: sentence-case sans at 14px.
-- `.prose-measure` — running prose at about 70 characters (38rem; 40rem for the serif).
+Utility classes: `.mono-label` for timecodes and record IDs only, never for
+labels a person reads; `.meta-label` is the metadata voice (sentence-case sans,
+14px); `.prose-measure` sets running prose at about 70 characters (38rem sans, 40rem
+serif).
 
-**Spacing ranks:** `gutter` (28px), `stack` (44px, heading → content),
-`section` / `section-lg` (80 / 88px vertical section rhythm).
+**Avoid anything that reads as a template:** tracked-out all-caps eyebrows,
+`WORD — fragment` constructions, gradient washes, identical cards in a uniform
+grid, `hover:scale-*`, page-load animation, coloured accent stripes (no
+`border-l-2` in any colour, no rule over the footer), and shadows other than
+the scrolled masthead. The hero footage is the one moving thing.
 
-### House style — things that read as templated
+**Lists of records are registers** (a finding aid: hairline-ruled rows, the
+whole row a link), not card grids. No photographs on the voices until there is
+one of every speaker; never someone else's face, and never Ẩn's face on
+another voice's entry.
 
-The homepage was reworked to get away from generic-template chrome. Keep new work
-clear of: tracked-out all-caps eyebrow labels above headings; facts joined into one
-string with middle dots (`A · B · C`) instead of separate elements; `WORD — fragment`
-constructions with a spaced em dash; monospace used for human-readable labels;
-gradient washes as decoration; identical cards in a uniform grid; `hover:scale-*` on
-everything; page-load animations; coloured accent stripes (no `border-l-2` in any
-colour, no rule over the footer); shadows other than the scrolled masthead;
-and em dashes in any user-facing string (rewrite the sentence; en dashes in ranges
-like 1927–2006 stay). The hero footage is the one moving thing. Headings should state a fact, not an aphorism.
+## 6. Pages
 
-Lists of records are built as **registers** (a finding aid: hairline-ruled rows,
-the whole row a link) rather than card grids. The one deliberate exception is the
-homepage's two records: Testimony and The written record sit side by side as
-two recessed panels of **the same width**, so neither pillar, and no account of
-Ẩn, is ranked above another (PRODUCT.md, "Every viewpoint, no verdict"). No
-photographs on the voices until there is one of every speaker; never someone
-else's face, and never Ẩn's face on another voice's entry.
+Each inner page takes its form from its content rather than sharing a
+skeleton.
 
-Inner pages each take one form from their content rather than sharing a
-skeleton:
-- **Interviews**: grouped by voice (same order as the homepage), each group
-  with its `relation`, each recording a row with a **passage strip**
-  (`components/PassageStrip.tsx`, data in `content/passages.ts`): the
-  recording drawn to one shared time scale (`SHARED_SCALE`, the longest
-  indexed recording rounded up to the hour), split into its OHMS passages,
-  each a link to `segmentHref`. Filled pine: every non-administrative passage
-  of Ẩn's own recordings, and in other voices the passages whose title names
-  him (`/\bAn\b|Ẩn/`). Hover or focus names the passage and its timecode in
-  the line below. Unindexed recordings (Berman 1a/1b) say so in a sentence.
-  Display titles are "<speaker>, interviewed by <interviewer>, part n";
-  slugs are unchanged. **Search covers what is said**: names and titles, plus
-  each passage's partial transcript, synopsis and keywords from
-  `public/ohms-search.json` (written by `ohms:index`, fetched on the first
-  keystroke so it never weighs on the bundle; `src/lib/passage-search.ts`).
-  Matching ignores case and diacritics, and each hit links to its moment.
-- **Interview page**: metadata with the download link, the strip at the
-  recording's own length, the framed viewer (labelled "Indexed audio" or
-  "Indexed video", with a skeleton until the frame loads), and the citation
-  filled in (`citationFor`). No transcript section until an export has one.
-  A passage link changes only the `#segment` hash: the framed page seeks on
-  `hashchange` without reloading, so `OhmsViewer` shows its skeleton only when
-  the page itself changes. Re-showing it on a hash change left it over a
-  working player, because no `load` event follows a hash-only change.
-- **Biography**: the h1 states a fact; no drop cap. A portrait from the
-  McMorris footage, his two names side by side, and the double record, which
-  lives only here. Three buttons read it as "What his colleagues saw", "Both
-  sides" or "What was also true" (owner, December 2026): choosing a side adds
-  a sentence or two (`seenMore` / `alsoMore` in `bio.ts`) under each of that
-  side's entries, and "Both sides" keeps the short lines. Nothing is hidden or
-  animated. Every added line rests on a source in the bibliography and names
-  its author where it is one account. Under the spine, indexed passages from
-  the recordings for each side (`sidePassages`), resolved against the index.
-- **Bibliography**: built to hold hundreds of sources. A chart
-  (`components/PublicationChart.tsx`) shows his life as a rule with the
-  double-record years marked and each source as a square stacked over its
-  year; then search, decade, kind and language filters, and the register
-  grouped by decade ("Date not recorded" last).
-- **About the project**: the three partners as three equal tiles
-  (`Partners.tsx`, owner's choice), with no description of each one's role.
-- **Privacy** and **Terms of use** (`content/legal.ts`) are drafts that state
-  only what the code does; they carry `TODO: institutional review`.
+**Homepage (owner).** It is about the interviews and the bibliography. Keep
+the text short: no intro paragraphs over the two records, no separate
+doorway band.
+1. **Hero.** The footage fills the first screen, carrying only the name, "Hai
+   Trung, 1927–2006", one line on who he was, a footage credit and the pause
+   control. No buttons over it. The footage is a silent 26-second greyscale
+   loop from McMorris part 2 (source 704×528) under a light pine-deep tint and
+   an ink gradient. Re-cut it with ffmpeg from the media URL in
+   `interviews.ts`: muted, a few MB at most, with a poster. It starts from
+   script, not `autoPlay`, so `prefers-reduced-motion` gets the poster. The
+   pause button is required by WCAG 2.2.2.
+2. **The two records**, directly below: Testimony and The written record as
+   two recessed panels of **the same width**, so no account of Ẩn is ranked
+   above another (`PRODUCT.md`, "Every viewpoint, no verdict"). Each opens on a solid pine button ("Listen to the
+   interviews", "Read the bibliography"). Entries are short: a voice's name and
+   `voiceNotes[name].short`; a book's title, author, year and `short`.
+3. **Citing a recording**, then a one-line credit for the three partners.
 
-Dates are printed from the ISO string (`recordedOn` in `interviews.ts`), never
-through `new Date(iso)`, which shifts a day for readers west of UTC.
+The double record and the exhibits are not on the homepage.
 
-### Homepage
+**Voices** (`voices` and `voiceNotes` in `interviews.ts`) group recordings: Ẩn's
+own by interviewer, first, then everyone else by name, each group alphabetical
+by surname. A voice has a `short` (homepage), a `subject` (Interviews page), a
+`relation` (a sourced fact, from the OHMS index where it says so) and an
+optional `start`, the first passage where Ẩn comes up, so an entry opens on
+him rather than on the narrator's childhood.
 
-In order: the video hero, the two records side by side (Testimony / The
-written record), "Citing a recording", and a one-line credit for the three
-partners. The homepage is about the interviews and the bibliography (owner,
-December 2026): the double record lives on the biography page only. Exhibits
-are not on the homepage while they are unpublished. Keep the text below the
-video short: no intro paragraphs over the two records.
+**Interviews.** Grouped by voice with each group's `relation`. Display titles
+read "<speaker>, interviewed by <interviewer>, part n"; slugs are unchanged.
+Each recording has a **passage strip** (`PassageStrip.tsx`): the recording on
+one shared time scale (`SHARED_SCALE`, the longest indexed recording rounded up
+to the hour), split into its passages, each linking to `segmentHref`. Filled
+pine marks every non-administrative passage of Ẩn's own recordings, and in
+other voices the passages whose title names him (`/\bAn\b|Ẩn/`). Hover or
+focus names the passage and timecode in the line below. Unindexed recordings
+(Berman 1a/1b) say so in a sentence. **Search covers what
+is said**: names and titles plus each passage's partial transcript, synopsis
+and keywords from `public/ohms-search.json`, fetched on the first keystroke so
+it stays out of the bundle (`lib/passage-search.ts`). Matching ignores case and
+diacritics; each hit links to its moment.
 
-- **The two records are the doorways** (owner, December 2026). The footage fills
-  the whole first screen; directly below it, the first thing a scroll reaches,
-  both panels open on a solid pine button to their full page ("Listen to the
-  interviews", "Read the bibliography"). No buttons over the footage itself,
-  and no separate doorway band.
-- **The first screen over the footage is little else** (owner, 2026-11-17): the
-  name, "Hai Trung, 1927–2006", one line on who he was, a one-line credit for
-  the footage, and the pause control.
-- **Hero footage** is a silent 26-second loop cut from McMorris part 2 (the only
-  filmed interviews; the source is 704×528, so it is shown greyscale under a
-  light pine-deep tint and a neutral ink gradient rather than at full colour —
-  the green is a trace, not a wash). Re-cut with ffmpeg from the media
-  URL in `interviews.ts`; keep it muted, a few MB at most, with a poster frame.
-- The loop is started from script, not `autoPlay`, so `prefers-reduced-motion`
-  gets the poster. The pause button is required (WCAG 2.2.2) — do not remove it.
-- **Homepage entries are short** (owner, December 2026): the voice's name, then
-  a few words (`voiceNotes[name].short`); a book's title, then author, year and
-  `short`. The longer `subject` line belongs on the Interviews page. `voices` groups
-  recordings: Ẩn's own by interviewer, everyone else by name; Ẩn's own come
-  first, each group alphabetical by surname. `voiceNotes` also holds each
-  voice's `relation` and an optional `start` (the first indexed passage in
-  which Ẩn comes up), so an entry opens on him rather than on the narrator's
-  childhood. Relations are facts about real people, drawn from the
-  OHMS indexes where they say it; keep them sourced.
+**Interview page.** Metadata with the download link, the strip at the
+recording's own length, the framed viewer ("Indexed audio" or "Indexed
+video", with a skeleton until the frame loads) and the filled-in citation
+(`citationFor`). No transcript section until an export has one.
 
----
+**Biography (owner).** The h1 states a fact; no drop cap. A portrait from the
+McMorris footage, his two names side by side, and the double record, which
+lives only here. Three buttons ("What his colleagues saw", "Both sides", "What
+was also true") choose a side; a side adds a sentence or two (`seenMore` /
+`alsoMore` in `bio.ts`) under each of its entries, and "Both sides" keeps the
+short lines. Nothing is hidden or animated. Every added line rests on a source
+in the bibliography. Below, indexed passages for each
+side (`sidePassages`), resolved against the index.
 
-## OHMS — how interviews are displayed
+**Bibliography.** Built to hold hundreds of sources: search, decade, kind and
+language filters, then the register grouped by decade ("Date not recorded"
+last). The publication timeline chart was removed (owner, too small to read);
+do not bring it back.
 
-Interviews are published through the **real OHMS Viewer 4.0**
-(`uklibraries/ohms-viewer`, branch `viewer_4.0`), **baked to static HTML at build
-time**. This is the non-obvious part of the repo:
+**Exhibits.** Both are unpublished (`published: false`). The Exhibits page
+lists their working titles as "In preparation", and an exhibit page shows only
+title and status, never the draft body, whose facts are unchecked. Flip the
+flag only once an exhibit is verified.
 
-The OHMS Viewer is a PHP app, but it only needs PHP **once** — to turn an XML export
-into an HTML page. Everything after that is client-side jQuery. So
-`scripts/ohms/build-viewer.mjs` runs the real viewer locally against each
-`public/ohms/interview*.xml` and writes rendered pages to
-`public/ohms-viewer/<id>.html` with a copy of the viewer's CSS/JS. **The committed
-output is plain static files — no PHP at runtime, no viewer to host anywhere.**
+**About the project.** The three partners as three equal tiles (`Partners.tsx`,
+owner), with no description of each one's role.
 
-`InterviewDetail` iframes the baked page via `OhmsViewer` (path derived from the
-record's `ohmsXml`). Re-run `npm run ohms:build` whenever the XML changes.
+**Privacy and Terms** (`legal.ts`) are drafts that state only what the code
+does; they carry `TODO: institutional review`.
 
-**The index outside the viewer.** Pages that list recordings want the indexed
-segments without fetching and parsing XML at render time, so
-`scripts/ohms/build-index.mjs` bakes them into `src/content/ohms-index.ts` —
-generated and committed, like the viewer pages, and regenerated by
-`npm run ohms:index` (which `ohms:build` also runs). Read it through
-`src/lib/ohms-highlights.ts`, never directly: that module filters the
-administrative segments ("Introduction", "Technical Difficulties", "Outro and
-Goodbyes") that are honest index entries and wrong as a description of an
-interview. Segment titles are English-only — `title_alt` is empty in every
-current export — so render them `lang="en"` and keep the surrounding labels
-bilingual rather than machine-translating archival index terms.
+## 7. Interviews: the OHMS pipeline
 
-**Segment deep links.** `segmentHref(slug, seconds)` builds
-`/interviews/<slug>#segment<seconds>`; `InterviewDetail` passes the hash through
-to the framed page, and `scripts/ohms/segment-link-shim.js` (injected into every
-baked page alongside the search shim) reads it and clicks the viewer's own
-`a.indexJumpLink` to seek. The viewer advertises those `#segment<sec>` links
-itself, under "Direct segment link", but upstream they are resolved by
-viewer.php — which a baked page no longer has. The shim seeks without starting
-playback, and absorbs the one expected `NotAllowedError` from the viewer's own
-`play()` call when the frame has had no click yet. `ohms-highlights.test.ts` asserts the markup it drives still exists in
-the committed pages, so a re-bake that changes the viewer's index markup fails
-the test rather than breaking the links silently.
+Interviews are shown in the **real OHMS Viewer 4.0** (`uklibraries/ohms-viewer`,
+branch `viewer_4.0`), **baked to static HTML**. The viewer is a PHP app, but it
+only needs PHP once, to turn an XML export into a page; everything after is
+client-side jQuery. `scripts/ohms/build-viewer.mjs` runs it locally on each
+`public/ohms/interview*.xml` and writes `public/ohms-viewer/<id>.html` with the
+viewer's CSS and JS. **Re-run `npm run ohms:build` whenever an XML changes.**
 
-The viewer's one runtime server call is its keyword-search AJAX
-(`viewer.php?action=index|search`). `scripts/ohms/search-shim.js` reproduces those
-two endpoints in the browser from the already-rendered DOM, returning the identical
-JSON shape, and is injected into every baked page automatically.
+**Two shims replace the viewer's server**, injected into every baked page. The
+build copies them and `embed.css` into `public/ohms-viewer/` (as `ohms-*`); keep the copies
+in step with `scripts/ohms/`.
 
-**Two ways to display an interview**, one line each in `interviews.ts`:
-1. `ohmsXml: "/ohms/<file>.xml"` — the baked static viewer above. Default.
-2. `ohmsUrl: "https://…"` — a hosted viewer or Aviary embed. Wins if both are set.
+- `search-shim.js` answers the viewer's keyword search
+  (`viewer.php?action=index|search`) in the browser from the rendered page,
+  returning the same JSON.
+- `segment-link-shim.js` resolves `#segment<seconds>` links, which upstream
+  `viewer.php` would handle, by clicking the viewer's own `a.indexJumpLink`. It
+  seeks without starting playback and absorbs the one expected
+  `NotAllowedError` from the viewer's `play()` before the frame has had a
+  click. `ohms-highlights.test.ts` checks that markup still exists, so a
+  re-bake that changes it fails the test instead of silently breaking links.
 
-A third path, `OhmsNativePlayer` (`src/components/OhmsNativePlayer.tsx` +
-`src/lib/ohms.ts`), parses OHMS XML in the browser with `DOMParser` and renders the
-synchronized experience in the site's own design. It is kept as a fallback and is
-covered by unit tests in `src/lib/ohms.test.ts`.
+**Deep links.** `segmentHref(slug, seconds)` builds
+`/interviews/<slug>#segment<seconds>`, and `InterviewDetail` passes the hash to
+the frame. A passage link changes only the hash; the framed page seeks on
+`hashchange` without reloading, so `OhmsViewer` shows its skeleton only when
+the page itself changes (no `load` event follows a hash-only change, so
+re-showing it would leave it over a working player).
 
-### OHMS XML schema gotchas (documented in `src/lib/ohms.ts`)
-- `<date>` carries its value in an **attribute**, not as text.
-- `<point><time>` is **integer seconds**, and the first segment is not necessarily 0.
-- `<sync>` is `"<interval-minutes>:|line(word)|…"` with **1-based** line numbers. An
-  empty `<sync>` means the transcript shows but won't follow the audio.
-- Full sync needs `<media_url>` to be an https direct media file.
+**The index outside the viewer.** `build-index.mjs` bakes the segments into
+`src/content/ohms-index.ts` so listing pages never parse XML at runtime. Read
+it only through `lib/ohms-highlights.ts`, which filters administrative segments
+("Introduction", "Technical Difficulties", "Outro and Goodbyes"). Segment
+titles are English-only (`title_alt` is empty in every export): render them
+`lang="en"` and keep the labels around them bilingual, never machine-translate
+archival index terms.
 
-### Known data caveats (in the exports, not the site)
-- **Berman 1a/1b media is missing** (checked December 2026): both
-  `1237au4106a.wav` and `1237au4106b.wav` return 404 from the media server, so
-  those two pages show a player that cannot load. Restore the files (or point
-  `audio` and the export's `<media_url>` at their new location) and re-bake.
-- **Index-only.** No `<transcript>` and no `<sync>` in any current export, so the
-  player shows a browsable, searchable index rather than a transcript that follows
-  the audio. Re-export if transcripts are added; the player picks them up.
-- `interview42211` (Morrow part 4) is dated `2026-12-30`, a future date, out of
-  sequence with parts 1–3 (Oct–Dec 2025). Probably should be `2025-12-30`. The
-  site prints the export's date as is; fix it in the export.
-- `duration` is `00:00:00` in interview36980, 36981, 36982 and 42707. Those four
-  durations in `interviews.ts` were read from the media files' own headers instead
-  (MP3 frame/Xing headers, MP4 `mvhd`) — a method verified against the Morrow
-  records, where it reproduces the OHMS values exactly. Swanson is the one
-  disagreement: OHMS says `01:52:46`, the media runs `01:58:41`; OHMS's value is
-  kept pending a check of which cut is current.
-- McMorris parts 1–2 carry `2005?`, rendered as "2005 (date uncertain)".
-- Summaries are auto-derived from indexed segment titles and the Vietnamese copy is
-  machine-drafted. **Both need curation before launch.**
-- Both exhibits are unpublished (`published: false` in `exhibits.ts`). The
-  Exhibits page lists their working titles marked "In preparation", and an
-  exhibit page shows only its title and status, never the draft body, whose facts
-  are unchecked. They are not on the homepage. Keep that honest until each one
-  is verified and its `published` flag is flipped.
+**Ways to display an interview**, set per record in `interviews.ts`:
+`ohmsXml: "/ohms/<file>.xml"` (the baked viewer, default) or
+`ohmsUrl: "https://…"` (a hosted viewer or Aviary embed; wins if both are set).
+`OhmsNativePlayer` with `lib/ohms.ts` parses XML in the browser and renders in
+the site's own design; it is kept, tested, as a fallback.
 
-### Blank-iframe failure modes
-- **http media or http viewer** on an https site → blocked as mixed content.
-- **Media unreachable or expired** → index shows, nothing plays.
-- If a host ever injects `X-Frame-Options`, framing needs
-  `Content-Security-Policy: frame-ancestors` naming the site origin instead.
+**OHMS XML gotchas** (also commented in `lib/ohms.ts`): `<date>` keeps its
+value in an attribute; `<point><time>` is integer seconds and need not start
+at 0; `<sync>` is `"<interval-minutes>:|line(word)|…"` with 1-based lines, and
+full sync needs an https direct media file in `<media_url>`.
 
-Live OHMS state and history: `docs/OHMS_STATUS.md`.
+**Blank iframe?** http media or an http viewer on an https site is blocked as
+mixed content; unreachable media shows the index with nothing playing; a host
+adding `X-Frame-Options` needs `Content-Security-Policy: frame-ancestors`
+naming the site origin instead.
 
----
+## 8. Bibliography: the Zotero pipeline
 
-## The bibliography: Zotero to the site
+Sources live in the project's private Zotero group library (the web API
+returns 403 without a key). To publish: export from Zotero desktop as **Zotero
+RDF with notes**, then run `npm run bib:import -- "/path/to/library.rdf"`,
+which writes `src/content/sources.generated.ts`. **Never commit the export**:
+its notes hold internal research memos.
 
-Sources are catalogued in the project's Zotero group library (it is private,
-so the Zotero web API answers 403 without a key). To publish changes, export
-the library from Zotero desktop as **Zotero RDF with notes**, then run
-`npm run bib:import -- "/path/to/library.rdf"`. That writes
-`src/content/sources.generated.ts`, which is committed. **The export itself is
-never committed**: its notes hold internal research memos.
+The importer publishes catalogue fields and, from the project's note, only the
+sections headed Full Citation, Summary and Context. Keywords feed search only.
+Any heading saying "not published" or "not for publication", and "Sources
+cited by author", is dropped with everything under it. **After every import,
+check `sources.generated.ts` for none of that text.**
 
-From each record the importer publishes the catalogue fields, and from the
-project's note only the sections headed Full Citation, Summary and Context.
-Keywords (people, institutions, places) feed search only. Any heading saying
-"not published" or "not for publication", and "Sources cited by author", is
-dropped with everything under it. Check `sources.generated.ts` for none of
-that text after every import.
+A record with no Summary shows the catalogue abstract labelled as such
+(`summaryFrom: "abstract"`) or says nothing is written yet (`"none"`). A record
+with no Full Citation gets one built from its fields and marked as built.
+Summaries are English; until a Vietnamese version exists (`viPending`),
+Vietnamese readers get the English, marked as such. Berman and Bass are kept by
+hand in `bibliography.ts`, with their Vietnamese, and replace their Zotero
+records.
 
-Where a record has no Summary, the entry shows the catalogue abstract and
-labels it as the catalogue's (`summaryFrom: "abstract"`), or says nothing is
-written yet (`"none"`). Where it has no Full Citation, one is built from its
-fields and marked as built. Summaries are written in English; until a
-Vietnamese version exists (`viPending`), Vietnamese readers get the English,
-marked as such. The two books written up first (Berman, Bass) are kept by hand
-in `bibliography.ts`, with their Vietnamese, and replace their Zotero records.
+## 9. Open data issues
 
----
+These are in the exports or the media, not the code.
 
-## Repo map
-
-```
-src/
-  content/        bilingual copy: site.ts, bio.ts, project.ts, exhibits.ts, interviews.ts,
-                  bibliography.ts, passages.ts (strip data), legal.ts (privacy, terms)
-                  ohms-index.ts and sources.generated.ts are GENERATED, do not hand-edit
-  contexts/       LanguageContext.tsx — Lang, Bilingual, t()
-  components/     Layout, LanguageToggle, Partners, PassageStrip, PublicationChart, LegalPage,
-                  OhmsViewer (iframe), OhmsNativePlayer, ui/ (input, textarea, button)
-  pages/          Index, AboutPxa, AboutProject, Interviews, InterviewDetail,
-                  Exhibits, ExhibitDetail, Bibliography, BibliographyEntry, Contact,
-                  Privacy, Terms, NotFound (every page but Index is lazy-loaded)
-  lib/ohms.ts     OHMS XML parser (+ ohms.test.ts)
-  lib/ohms-highlights.ts  reading the baked index (+ ohms-highlights.test.ts)
-  lib/passage-search.ts   searching what is said in each passage (+ test)
-  test/fixtures/ohms/     upstream OHMS sample XML, test-only, not deployed
-  index.css       design tokens + utility classes
-  assets/         partner logos
-public/
-  media/          hero loop + poster, cut from the McMorris interview video
-  ohms/           OHMS XML exports (source of truth for interviews)
-  ohms-search.json  passage text for search, GENERATED by ohms:index
-  ohms-viewer/    baked static viewer pages — generated, committed
-scripts/ohms/     build-viewer.mjs, build-index.mjs, search-shim.js,
-                  segment-link-shim.js, embed.css (the shim and the skin are
-                  copied into public/ohms-viewer/; keep the copies in step)
-scripts/zotero/   import-bibliography.mjs (Zotero RDF to sources.generated.ts)
-design-system/    standalone component/token preview pages
-docs/OHMS_STATUS.md
-```
-
----
-
-## Working agreements
-
-- **Git is the repo owner's job.** Do not run `git add`, `git commit`, `git reset`,
-  or create branches. Leave work as unstaged changes and report the file list.
-- For visual or UI work, use the `frontend-design` skill.
-- `design-system/` is synced with a claude.ai Design System project. Sync one
-  component at a time rather than replacing wholesale.
+- **Berman 1a/1b media is missing**: `1237au4106a.wav` and `1237au4106b.wav`
+  return 404 (checked December 2026). Restore the files, or point `audio` and
+  the export's `<media_url>` at the new location, and re-bake.
+- **Index only.** No export has a `<transcript>` or `<sync>`, so the viewer
+  shows a searchable index, not a following transcript. Re-export when
+  transcripts exist; the viewer picks them up.
+- **Durations.** `duration` is `00:00:00` in interview36980, 36981, 36982 and
+  42707; their values in `interviews.ts` were read from the media headers (MP3
+  Xing, MP4 `mvhd`), a method that reproduces the Morrow OHMS values exactly.
+  Swanson disagrees: OHMS says `01:52:46`, the media runs `01:58:41`. The OHMS
+  value is kept until someone checks which cut is current.
+- McMorris parts 1–2 are dated `2005?`, shown as "2005 (date uncertain)".
+- **Before launch:** interview summaries were drafted from segment titles and
+  their Vietnamese is machine-drafted. Both need curation.

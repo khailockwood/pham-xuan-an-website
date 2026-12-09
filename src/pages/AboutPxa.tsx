@@ -39,7 +39,6 @@ const AboutPxa = () => {
   const { t } = useLanguage();
   usePageTitle({ en: "Phạm Xuân Ẩn", vi: "Phạm Xuân Ẩn" });
   const [mode, setMode] = useState<RecordSide>("both");
-  const active = recordModes.find((m) => m.side === mode)!;
 
   /** One side's passages from the recordings, under that side of the spine. */
   const Passages = ({ side }: { side: "seen" | "also" }) => {
@@ -152,9 +151,6 @@ const AboutPxa = () => {
               </button>
             ))}
           </div>
-          <p aria-live="polite" className="meta-label">
-            {t(active.note)}
-          </p>
         </div>
 
         {/* Small screens, and the reading order for assistive technology at
@@ -227,9 +223,9 @@ const AboutPxa = () => {
           <h2 className="font-display text-sub">{t({ en: "Both sides, in the recordings", vi: "Cả hai mặt, trong các bản ghi" })}</h2>
           <p className="meta-label mt-1 max-w-[40rem]">
             {t({
-              en: "Passages from the interviews' own indexes, grouped by the project. Each opens the recording at that moment.",
+              en: "See Interviews and Bibliography pages for the list of full sources",
               // TODO: verify VI
-              vi: "Các đoạn lấy từ chỉ mục của chính các cuộc phỏng vấn, do dự án sắp xếp theo nhóm. Mỗi đoạn mở bản ghi tại đúng thời điểm đó.",
+              vi: "Các đoạn lấy từ chỉ mục của chính các cuộc phỏng vấn, do dự án sắp xếp theo nhóm.",
             })}
           </p>
           <div className="mt-8 grid gap-10 md:grid-cols-2 md:gap-x-8">
