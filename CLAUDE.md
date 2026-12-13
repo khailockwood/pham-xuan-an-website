@@ -36,8 +36,9 @@ state in `docs/OHMS_STATUS.md`.
   0 errors (2 `react-refresh` warnings are expected).
 - Use the `frontend-design` skill for visual or UI work, and check the VI toggle
   visually after any type change.
-- `design-system/` is synced with a claude.ai Design System project. Sync one
-  component at a time, never wholesale.
+- The design system lives in the repo only: `src/index.css`,
+  `tailwind.config.ts` and `DESIGN.md`. There is no external design tool to
+  sync (the claude.ai Design System project was retired December 2026).
 - Decisions marked **(owner)** below were made by the repo owner. Do not
   reverse them.
 
@@ -73,7 +74,7 @@ src/
   content/        all copy (section 4) plus passages.ts (strip data)
   contexts/       LanguageContext.tsx: Lang, Bilingual, t()
   components/     Layout, LanguageToggle, Partners, PassageStrip, LegalPage,
-                  OhmsViewer (iframe), OhmsNativePlayer, ui/
+                  Emphasis, OhmsViewer (iframe), OhmsNativePlayer, ui/
   pages/          one file per route
   lib/            ohms.ts (XML parser), ohms-highlights.ts (reads the baked
                   index), passage-search.ts; each with a test
@@ -86,7 +87,6 @@ public/
 scripts/ohms/     build-viewer.mjs, build-index.mjs, search-shim.js,
                   segment-link-shim.js, embed.css
 scripts/zotero/   import-bibliography.mjs
-design-system/    standalone token and component preview pages
 ```
 
 ## 4. Writing copy
@@ -120,8 +120,8 @@ House style for words:
 ## 5. Design system
 
 Tokens are HSL custom properties in `src/index.css`, mapped to Tailwind in
-`tailwind.config.ts`. `design-system/` and the baked OHMS skin
-(`scripts/ohms/embed.css`) repeat the hexes and must be kept in step.
+`tailwind.config.ts`. The baked OHMS skin (`scripts/ohms/embed.css`) repeats
+the hexes and must be kept in step.
 
 | token       | hex       | role                                          |
 |-------------|-----------|-----------------------------------------------|
@@ -247,6 +247,11 @@ flag only once an exhibit is verified.
 
 **About the project.** The three partners as three equal tiles (`Partners.tsx`,
 owner), with no description of each one's role.
+
+**Bibliography entry** (`/bibliography/:slug`): one source's full record.
+
+**Contact** opens the reader's mail client (`mailto:`); there is no form
+backend.
 
 **Privacy and Terms** (`legal.ts`) are drafts that state only what the code
 does; they carry `TODO: institutional review`.
