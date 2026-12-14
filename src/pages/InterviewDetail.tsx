@@ -17,7 +17,6 @@ import { noIndexLine, passagesOf, timecode } from "@/content/passages";
 import { parseSegmentHash } from "@/lib/ohms-highlights";
 import { ui } from "@/content/site";
 import OhmsViewer from "@/components/OhmsViewer";
-import OhmsNativePlayer from "@/components/OhmsNativePlayer";
 import { PassageStrip } from "@/components/PassageStrip";
 import NotFound from "./NotFound";
 
@@ -144,10 +143,6 @@ const InterviewDetail = () => {
               heightClass="h-[clamp(680px,88vh,1160px)]"
             />
           </div>
-        </div>
-      ) : iv.ohmsXml ? (
-        <div ref={viewerRef} className="mt-stack">
-          <OhmsNativePlayer src={iv.ohmsXml} title={t(iv.title)} />
         </div>
       ) : (
         <div ref={viewerRef} className="mt-stack">
