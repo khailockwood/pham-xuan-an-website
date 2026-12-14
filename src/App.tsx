@@ -1,5 +1,5 @@
 import { lazy, Suspense } from "react";
-import { BrowserRouter, Route, Routes } from "react-router-dom";
+import { BrowserRouter, Route, Routes, Navigate } from "react-router-dom";
 import { LanguageProvider, useLanguage } from "@/contexts/LanguageContext";
 import { Layout } from "@/components/Layout";
 import { ui } from "@/content/site";
@@ -10,7 +10,6 @@ import Index from "./pages/Index";
 const AboutPxa = lazy(() => import("./pages/AboutPxa"));
 const AboutProject = lazy(() => import("./pages/AboutProject"));
 const Exhibits = lazy(() => import("./pages/Exhibits"));
-const ExhibitDetail = lazy(() => import("./pages/ExhibitDetail"));
 const Interviews = lazy(() => import("./pages/Interviews"));
 const InterviewDetail = lazy(() => import("./pages/InterviewDetail"));
 const Bibliography = lazy(() => import("./pages/Bibliography"));
@@ -53,7 +52,8 @@ const App = () => (
             <Route path="/about-pxa" element={<AboutPxa />} />
             <Route path="/about-project" element={<AboutProject />} />
             <Route path="/exhibits" element={<Exhibits />} />
-            <Route path="/exhibits/:slug" element={<ExhibitDetail />} />
+            {/* Old links to individual exhibits land on the Exhibits page. */}
+            <Route path="/exhibits/:slug" element={<Navigate to="/exhibits" replace />} />
             <Route path="/interviews" element={<Interviews />} />
             <Route path="/interviews/:slug" element={<InterviewDetail />} />
             <Route path="/bibliography" element={<Bibliography />} />
