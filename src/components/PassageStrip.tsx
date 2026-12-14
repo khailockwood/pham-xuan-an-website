@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { Link } from "react-router-dom";
 import { useLanguage } from "@/contexts/LanguageContext";
-import { durationSeconds, type Interview } from "@/content/interviews";
+import { durationSeconds, mediaMissingLine, type Interview } from "@/content/interviews";
 import {
   noIndexLine,
   passageSummary,
@@ -41,7 +41,12 @@ export const PassageStrip = ({
   const full = scale ?? length;
 
   if (passages.length === 0 || full === 0) {
-    return <p className={cn("meta-label", className)}>{t(noIndexLine)}</p>;
+    return (
+      <div className={className}>
+        <p className="meta-label">{t(noIndexLine)}</p>
+        {iv.mediaMissing && <p className="meta-label mt-1">{t(mediaMissingLine)}</p>}
+      </div>
+    );
   }
 
   const pct = (s: number) => `${Math.min(100, (s / full) * 100)}%`;

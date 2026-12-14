@@ -23,6 +23,19 @@ export type Interview = {
   /** OHMS XML export served by this site, e.g. "/ohms/interview36980.xml".
    *  The native in-browser player renders it; the XML alone is sufficient. */
   ohmsXml?: string;
+  /** The media file at `audio` is gone from its host (it returns 404). The
+   *  interview page says so above the viewer (kept for its transcript) and
+   *  offers no download.
+   *  `npm run media:check` reports which recordings answer; clear this once
+   *  the file is restored. */
+  mediaMissing?: boolean;
+};
+
+/** For a recording whose media file is missing from its host (mediaMissing). */
+export const mediaMissingLine: Bilingual = {
+  en: "The audio file for this recording is not available at the moment.",
+  // TODO: verify VI
+  vi: "Tệp âm thanh của bản ghi này hiện chưa truy cập được.",
 };
 
 /** The name as the site prints it. The exports spell it without diacritics. */
@@ -106,12 +119,13 @@ export const interviews: Interview[] = [
     duration: "01:37:01",
     originalLanguage: "en",
     summary: {
-      en: "Ẩn in conversation with Larry Berman. The audio is published; no index has been published for it yet.",
+      en: "Ẩn in conversation with Larry Berman. No index has been published for it yet.",
       // TODO: verify VI
-      vi: "Ông Ẩn trò chuyện với Larry Berman. Bản ghi âm đã được công bố; chỉ mục chưa được công bố.",
+      vi: "Ông Ẩn trò chuyện với Larry Berman. Chỉ mục chưa được công bố.",
     },
     audio: "https://rcweb.dartmouth.edu/DDHI/pham_xuan_an/1237au4106a.wav",
     ohmsXml: "/ohms/interview41608.xml",
+    mediaMissing: true, // 404 since December 2026; see docs/OHMS_STATUS.md
   },
   {
     slug: "berman-pham-xuan-an-1b",
@@ -123,12 +137,13 @@ export const interviews: Interview[] = [
     duration: "04:51:30",
     originalLanguage: "en",
     summary: {
-      en: "Ẩn in conversation with Larry Berman. The audio is published; no index has been published for it yet.",
+      en: "Ẩn in conversation with Larry Berman. No index has been published for it yet.",
       // TODO: verify VI
-      vi: "Ông Ẩn trò chuyện với Larry Berman. Bản ghi âm đã được công bố; chỉ mục chưa được công bố.",
+      vi: "Ông Ẩn trò chuyện với Larry Berman. Chỉ mục chưa được công bố.",
     },
     audio: "https://rcweb.dartmouth.edu/DDHI/pham_xuan_an/1237au4106b.wav",
     ohmsXml: "/ohms/interview41609.xml",
+    mediaMissing: true, // 404 since December 2026; see docs/OHMS_STATUS.md
   },
   {
     slug: "morrow-michael-1",

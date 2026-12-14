@@ -11,6 +11,7 @@ import {
   lengthInWords,
   recordedOn,
   voiceNotes,
+  mediaMissingLine,
 } from "@/content/interviews";
 import { citeLinkNote } from "@/content/project";
 import { noIndexLine, passagesOf, timecode } from "@/content/passages";
@@ -85,15 +86,17 @@ const InterviewDetail = () => {
           <div>
             <dt className="meta-label">{t(ui.duration)}</dt>
             <dd className="mt-1 font-display text-lead leading-tight tabular-nums">{t(lengthInWords(length))}</dd>
-            <dd className="mt-1.5">
-              <a
+            {!iv.mediaMissing && (
+              <dd className="mt-1.5">
+                <a
                 href={iv.audio}
                 download
                 className="inline-flex items-center gap-1.5 text-label text-pine transition-colors hover:text-pine-deep"
               >
-                <Download size={13} aria-hidden /> {t(ui.download)}
-              </a>
-            </dd>
+                  <Download size={13} aria-hidden /> {t(ui.download)}
+                </a>
+              </dd>
+            )}
           </div>
         </dl>
       </div>
@@ -127,6 +130,10 @@ const InterviewDetail = () => {
           <p className="prose-measure text-ink-soft">{t(noIndexLine)}</p>
         )}
       </section>
+
+      {/* The audio is gone from its host, but the viewer still carries the
+          export's transcript and index, so it stays, with this said above it. */}
+      {iv.mediaMissing && <p className="prose-measure mt-stack text-ink-soft">{t(mediaMissingLine)}</p>}
 
       {viewerUrl ? (
         /* The OHMS Viewer lays out media + index side by side only above about
