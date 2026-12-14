@@ -32,3 +32,9 @@ public/ohms-viewer.staging/
 
 # Impeccable design-tool state: local session journals and absolute paths
 .impeccable/
+
+# Claude Code: per-machine settings and the Stop hook's last verified state
+.claude/settings.local.json
+.claude/.verify-state.json
+# Zotero RDF exports hold internal research memos: never in the repo
+*.rdf
