@@ -1,23 +1,25 @@
 {
-  "name": "vite_react_shadcn_ts",
+  "name": "pham-xuan-an-website",
   "private": true,
   "version": "0.0.0",
   "type": "module",
+  "engines": {
+    "node": ">=20"
+  },
   "scripts": {
     "dev": "vite",
     "build": "vite build",
-    "build:dev": "vite build --mode development",
-    "lint": "eslint .",
+    "lint": "eslint . --max-warnings 1",
+    "typecheck": "tsc --noEmit -p tsconfig.app.json",
     "preview": "vite preview",
     "test": "vitest run",
     "test:watch": "vitest",
     "ohms:build": "node scripts/ohms/build-viewer.mjs && node scripts/ohms/build-index.mjs",
     "ohms:index": "node scripts/ohms/build-index.mjs",
-    "bib:import": "node scripts/zotero/import-bibliography.mjs"
+    "bib:import": "node scripts/zotero/import-bibliography.mjs",
+    "media:check": "node scripts/check/media.mjs"
   },
   "dependencies": {
-    "@radix-ui/react-slot": "^1.2.3",
-    "class-variance-authority": "^0.7.1",
     "clsx": "^2.1.1",
     "lucide-react": "^0.462.0",
     "react": "^18.3.1",
