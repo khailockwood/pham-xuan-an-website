@@ -1,24 +1,24 @@
 {
   "viewer": "viewer_4.0",
-  "builtAt": "2026-12-09T02:02:48.498Z",
+  "builtAt": "2026-12-14T01:26:19.325Z",
   "interviews": [
     {
       "id": "interview36980",
       "file": "interview36980.xml",
       "segments": 10,
-      "bytes": 1680219
+      "bytes": 1659874
     },
     {
       "id": "interview36981",
       "file": "interview36981.xml",
       "segments": 8,
-      "bytes": 804526
+      "bytes": 795508
     },
     {
       "id": "interview36982",
       "file": "interview36982.xml",
       "segments": 11,
-      "bytes": 553106
+      "bytes": 548058
     },
     {
       "id": "interview41608",
@@ -54,19 +54,19 @@
       "id": "interview42211",
       "file": "interview42211.xml",
       "segments": 20,
-      "bytes": 461729
+      "bytes": 461730
     },
     {
       "id": "interview42374",
       "file": "interview42374.xml",
       "segments": 17,
-      "bytes": 1093629
+      "bytes": 1082092
     },
     {
       "id": "interview42707",
       "file": "interview42707.xml",
       "segments": 17,
-      "bytes": 1166698
+      "bytes": 1155125
     }
   ]
 }
