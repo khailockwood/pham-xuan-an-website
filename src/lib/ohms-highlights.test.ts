@@ -3,6 +3,7 @@ import { resolve } from "node:path";
 import { describe, expect, it } from "vitest";
 import { ohmsIndex, ohmsSegmentTotal } from "@/content/ohms-index";
 import {
+  formatTimecode,
   highlightsOf,
   isAdministrativeSegment,
   parseSegmentHash,
@@ -18,6 +19,14 @@ const MILLER = "/ohms/interview36980.xml";
 const CLOUD = "/ohms/interview42707.xml";
 /** Berman 1a — published without an index. */
 const BERMAN = "/ohms/interview41608.xml";
+
+describe("formatTimecode", () => {
+  it("drops the hour when there isn't one", () => {
+    expect(formatTimecode(0)).toBe("0:00");
+    expect(formatTimecode(343)).toBe("5:43");
+    expect(formatTimecode(3998)).toBe("1:06:38");
+  });
+});
 
 describe("the generated index", () => {
   it("covers every export, and the totals agree", () => {

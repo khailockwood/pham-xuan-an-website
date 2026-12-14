@@ -20,10 +20,18 @@
  */
 import { ohmsIndex, type OhmsIndexSegment } from "@/content/ohms-index";
 import type { Interview } from "@/content/interviews";
-import { formatTimecode } from "@/lib/ohms";
+
+/** Seconds as "m:ss", or "h:mm:ss" once there is an hour. */
+export const formatTimecode = (seconds: number): string => {
+  const s = Math.max(0, Math.floor(seconds || 0));
+  const h = Math.floor(s / 3600);
+  const m = Math.floor((s % 3600) / 60);
+  const sec = s % 60;
+  const pad = (n: number) => String(n).padStart(2, "0");
+  return h > 0 ? `${h}:${pad(m)}:${pad(sec)}` : `${m}:${pad(sec)}`;
+};
 
 export type { OhmsIndexSegment };
-export { formatTimecode };
 
 /**
  * Segment titles that mark the mechanics of the recording rather than its
