@@ -1,6 +1,6 @@
 # OHMS — how the interviews are published
 
-_Companion to `CLAUDE.md`, which carries the durable summary. This file holds the
+_Companion to `.claude/rules/ohms.md`, which carries the working rules. This file holds the
 detail: how the pipeline works, what was tried, and what is known about the data._
 
 ## Shipped: OHMS Viewer 4.0, baked to static HTML
@@ -36,21 +36,16 @@ returning the identical JSON shape — validated against the real baked DOM, inc
 accent-folding, synopsis-body matches, and timecodes. It is injected into every
 baked page automatically.
 
-## Three ways to display an interview
+## Two ways to display an interview
 
 | Route | How | Status |
 | --- | --- | --- |
 | `ohmsXml: "/ohms/<file>.xml"` | Baked static viewer above | **Default.** All 11 interviews |
 | `ohmsUrl: "https://…"` | A hosted OHMS viewer or Aviary embed | Supported; wins if both are set |
-| `OhmsNativePlayer` | Parses the XML in-browser, renders in the site's own design | Fallback, kept and tested |
 
-`OhmsNativePlayer` (`src/components/OhmsNativePlayer.tsx` + `src/lib/ohms.ts`) parses
-an OHMS export with `DOMParser` and renders the synchronized experience directly:
-player, timestamped index, transcript, Index/Transcript toggle, keyword search,
-click-to-seek, and active-passage highlight with auto-scroll. It is styled to the
-site's design system and bilingual — OHMS's own `_alt` / `transcript_alt` translation
-fields are wired to the EN/VI toggle. Covered by `src/lib/ohms.test.ts` against three
-real fixtures.
+An in-browser fallback player (`OhmsNativePlayer` + `src/lib/ohms.ts`) was removed in
+December 2026: every record has `ohmsXml`, so it never rendered. It is in git history if
+a hosted-only record ever needs it.
 
 ## The interviews
 
@@ -60,14 +55,32 @@ index segments render, click-to-seek works, MP4 interviews render as `<video>`, 
 two Berman records — which have no published index — degrade gracefully to audio plus a
 notice.
 
-**Media is public.** Every `media_url` returns HTTP 206 with a correct content type and
+**Media is public.** Every `media_url` except Berman 1a/1b (below) returns HTTP 206 with a correct content type and
 requires no login or VPN.
 
 ### Known data caveats (in the exports, not the site)
 
-- **Index-only.** No `<transcript>` and no `<sync>` in any export, so the player shows a
-  browsable, searchable index rather than a transcript that follows the audio. If
-  transcripts are added in OHMS, re-export and the player picks them up automatically.
+- **Berman 1a/1b media is missing**: `1237au4106a.wav` and `1237au4106b.wav` return
+  404 (checked December 2026). Both records carry `mediaMissing: true`, so their pages
+  say the file is unavailable above the viewer, which stays for its transcript, and
+  offer no download. Restore
+  the files, or point `audio` in `interviews.ts` and the export's `<media_url>` at the
+  new location, clear the flag and re-bake. `npm run media:check` reports which
+  recordings answer and whether the flags agree.
+- **Media types.** The viewer derived `<source type>` from the file extension, so the
+  three Morrow `.m4a` parts were labelled `audio/m4a` and video.js refused them ("No
+  compatible source was found"). A `VIEWER_PATCHES` entry now writes the registered
+  types (`audio/mp4`, `audio/mpeg`), and `ohms-media-types.test.ts` guards it.
+
+- **Page size.** Each baked page holds the transcript twice (the viewer's left and right
+  panels) plus per-annotation pop-ups, so the largest is about 1.6 MB on disk but about
+  65 KB with brotli. The bake drops the viewer's duplicate `data-ref` attributes and
+  prunes viewer assets no page loads (41 files, 565 KB, December 2026).
+- **Transcripts are WebVTT.** Every export carries a full `<vtt_transcript>` (17–365 KB,
+  checked December 2026) and none uses the older `<transcript>` / `<sync>` fields. The
+  baked viewer renders the VTT transcript, with entity annotations, in both of its
+  panels, which is most of each page's size. The site's own passage search
+  (`build-index.mjs`) does not read it yet: it searches index fields only.
 - **`interview42211`** (Morrow part 4) was exported dated `2026-12-30`. It was
   corrected to `2025-12-30` here (December 2026) in the XML and the baked page. Fix it
   in OHMS too, or the next export brings the wrong date back.

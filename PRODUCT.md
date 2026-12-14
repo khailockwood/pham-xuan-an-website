@@ -39,9 +39,9 @@ The only place the 2005 recordings with Ẩn himself, enhanced and indexed, sit 
 - Fully static site with no backend at runtime; it deploys as plain files and SPA routing configs must stay.
 - Every user-facing string is bilingual (`Bilingual = { en, vi }`), with copy kept in `src/content/*`. Uncertain Vietnamese is still supplied and marked `// TODO: verify VI`.
 - Fonts must carry a full Vietnamese subset; stacked diacritics (ẩ, ữ, ọ) must render, including in "Phạm Xuân Ẩn".
-- OHMS exports in `public/ohms/` are the source of truth for interviews. Current exports are index-only, with no transcripts or sync.
+- OHMS exports in `public/ohms/` are the source of truth for interviews. Every current export carries a WebVTT transcript, which the baked viewer shows; none uses the older synced `<transcript>` field.
 - Public repository: no internal infrastructure, account identifiers or individual staff names.
-- Undecided: the curated summaries, native review of the Vietnamese copy, the published team roster, and the exhibit content (marked "In preparation").
+- Undecided: the curated summaries, native review of the Vietnamese copy, the published team roster, and the exhibit content (the Exhibits page says "Coming soon").
 
 ## Brand Commitments
 

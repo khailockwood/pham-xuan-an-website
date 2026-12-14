@@ -31,9 +31,15 @@ hot-reloads as you edit.
 ```bash
 npm run build      # production build into dist/
 npm run preview    # serve the production build locally to check it
+npm run typecheck  # TypeScript, no emit
 npm run lint       # run eslint
-npm run test       # run the test suite once
+npm test           # run the test suite once
+npm run ohms:build # re-bake the OHMS viewer pages (needs PHP 8 + git)
+npm run bib:import -- "/path/to/library.rdf"   # regenerate the bibliography from Zotero
 ```
+
+The tests include the site's design and copy rules (`scripts/check/`), so a
+change that breaks the design system fails `npm test`.
 
 ## Deploying
 
@@ -51,21 +57,29 @@ Config for the two easiest hosts is already included.
 `/interviews/:slug` resolve to the app instead of 404ing, plus cache headers for
 the baked OHMS viewer assets.
 
+### Netlify and similar hosts
+`netlify.toml` sets the build, and `public/_redirects` carries the same
+catch-all rewrite.
+
 ## Project structure
 
 ```
 src/
-  content/         All site copy, separated from components for easy editing.
-    site.ts        Site name, nav, shared UI labels.
-    bio.ts         "Who was Pham Xuan An?" content.
-    project.ts     "The Project" / about DDHI content.
-    exhibits.ts    Exhibit entries.
-    interviews.ts  Interview records (metadata, summaries, OHMS embed info).
-  contexts/
-    LanguageContext.tsx   Bilingual engine. Content is { en, vi }; t() picks one.
-  components/      Layout, nav, language toggle, and shadcn/ui primitives.
-  pages/           One file per route (Index, Interviews, InterviewDetail, ...).
-  assets/          Images and logos.
+  content/         All site copy as { en, vi }, separated from components.
+                   ohms-index.ts and sources.generated.ts are generated.
+  contexts/        LanguageContext.tsx: the bilingual engine; t() picks a language.
+  components/      Layout, language toggle, passage strip, OHMS viewer frame.
+  pages/           One file per route.
+  lib/             OHMS index helpers and passage search, each with a test.
+  test/            Design, copy, palette and repository tests.
+  assets/          Logos and images.
+public/
+  ohms/            OHMS XML exports: the source of truth for interviews.
+  ohms-viewer/     Baked viewer pages (generated).
+scripts/
+  ohms/            Bakes the viewer and the index.
+  zotero/          Imports the bibliography.
+  check/           The design and copy rules as a checker.
 ```
 
 ## Editing content
