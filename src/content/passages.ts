@@ -68,7 +68,7 @@ export const passageSummary = (total: number, aboutAn: number): Bilingual =>
         vi: `${aboutAn} trên ${total} đoạn được lập chỉ mục nói về ông Ẩn`,
       };
 
-/** For a recording with no published index (Berman 1a and 1b). */
+/** For a recording with no published index. */
 export const noIndexLine: Bilingual = {
   en: "No index has been published for this recording yet.",
   // TODO: verify VI
