@@ -1,7 +1,9 @@
 #!/usr/bin/env node
-// PreToolUse: refuse edits to generated files, and the git commands that stay
-// with the owner (CLAUDE.md, "Working rules"): Claude may stage and commit, but
-// never pushes, rewrites history or makes branches. Exit 2 sends the reason to Claude.
+// PreToolUse: refuse edits to generated files and history rewrites, and put
+// anything that reaches GitHub (git push, gh pr merge) in front of the owner as
+// an approval prompt (CLAUDE.md, "Working rules"). Branches, staging, commits
+// and opening PRs are Claude's to do. Exit 2 sends a refusal reason to Claude;
+// a permissionDecision of "ask" makes Claude Code ask the owner first.
 import { relative } from "node:path";
 
 const GENERATED = [
@@ -30,15 +32,18 @@ function block(msg) {
 
 const how = (p) => (p.includes("sources") ? REGEN.sources : REGEN.ohms);
 
+/** Set when the command reaches GitHub: asked after every refusal check passes. */
+let askOwner = "";
+
 if (tool === "Bash") {
   const cmd = String(ti.command || "");
-  if (/\bgit\s+push\b/.test(cmd)) {
-    block("Pushing is the owner's call. Summarize the unpushed commits for final inspection and let the owner push.");
+  if (/\bgit\s+(?:reset|rebase|merge)\b|\bgit\s+push\b[^|;&]*\s(?:-f|--force(?:-with-lease)?)\b|\bgit\s+branch\s+-D\b/.test(cmd)) {
+    block("History stays with the owner: no reset, rebase, local merge, force push or branch deletion.");
   }
-  const gitRewrite = /\bgit\s+(?:reset|rebase|merge|checkout\s+-b|switch\s+-c)\b/;
-  const gitBranch = /\bgit\s+branch\s+(?!(?:--show-current|--list|-[alrv]+)(?:\s|$))\S/;
-  if (gitRewrite.test(cmd) || gitBranch.test(cmd)) {
-    block("History and branches stay with the owner: no reset, rebase, merge or new branches. Commit on the current branch.");
+  if (/\bgit\s+push\b/.test(cmd)) {
+    askOwner = "This pushes to GitHub. Approve only after reading the summary of what is being pushed.";
+  } else if (/\bgh\s+pr\s+merge\b/.test(cmd)) {
+    askOwner = "This merges a pull request on GitHub.";
   }
   // Block only when a generated path is the *target* of a write: a redirect
   // into it, sed -i / tee / rm / truncate on it, or the destination of cp / mv.
@@ -53,6 +58,12 @@ if (tool === "Bash") {
     const words = seg.trim().split(/\s+/);
     const dest = /^(?:cp|mv|rsync)$/.test(words[0]) && words.at(-1).includes(hit);
     if (redirect || edit || dest) block(`${hit} is generated. Change its source and regenerate with ${how(hit)}.`);
+  }
+  if (askOwner) {
+    console.log(JSON.stringify({
+      hookSpecificOutput: { hookEventName: "PreToolUse", permissionDecision: "ask", permissionDecisionReason: askOwner },
+    }));
+    process.exit(0);
   }
 } else {
   const file = ti.file_path || ti.notebook_path;

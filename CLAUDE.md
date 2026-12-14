@@ -53,9 +53,10 @@ npm run media:check # is every recording's media file still on its host? (networ
 
 ## Working rules
 
-- **Commit, never push.** Stage and commit on the current branch in logical
-  parts. Before anything goes to GitHub, summarize the unpushed commits for the
-  owner's final inspection; the owner pushes.
+- **One branch and one PR per change.** Branch from `origin/main`, commit,
+  push with `--set-upstream`, open the PR, merge it with a merge commit, then
+  start the next change from the updated `main`. Summarize what a push contains
+  before running it: every push and merge waits for the owner's approval.
 - **Done** is checked for you: the Stop hook runs typecheck, tests, lint and
   build whenever the tree changed.
 - When a check fails, fix the work, not the check. Only the owner loosens a

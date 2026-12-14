@@ -9,27 +9,45 @@ import { join } from "node:path";
 
 const ROOT = join(__dirname, "../..");
 
-function run(hook: string, input: object) {
-  const r = spawnSync("node", [join(ROOT, ".claude/hooks", hook)], {
+function exec(hook: string, input: object) {
+  return spawnSync("node", [join(ROOT, ".claude/hooks", hook)], {
     input: JSON.stringify(input),
     env: { ...process.env, CLAUDE_PROJECT_DIR: ROOT },
     encoding: "utf8",
   });
-  return r.status;
 }
+const run = (hook: string, input: object) => exec(hook, input).status;
 
 const bash = (command: string) => run("guard.mjs", { tool_name: "Bash", tool_input: { command } });
 const edit = (rel: string) => run("guard.mjs", { tool_name: "Edit", tool_input: { file_path: join(ROOT, rel) } });
+/** "ask" when the guard puts the command in front of the owner, else "" */
+const decision = (command: string) => {
+  const r = exec("guard.mjs", { tool_name: "Bash", tool_input: { command } });
+  return r.status === 0 && r.stdout ? JSON.parse(r.stdout).hookSpecificOutput.permissionDecision : "";
+};
 
 describe("guard: git", () => {
-  it.each(["git push", "git push origin main", "git reset --hard", "git rebase main", "git checkout -b x", "git branch feature"])(
+  it.each(["git reset --hard", "git rebase main", "git merge main", "git push --force", "git push -f origin x", "git branch -D x"])(
     "blocks %s",
     (cmd) => expect(bash(cmd)).toBe(2),
   );
-  it.each(["git add -A", "git commit -m x", "git status", "git diff HEAD", "git log --oneline", "git branch --show-current", "git branch -a"])(
-    "allows %s",
-    (cmd) => expect(bash(cmd)).toBe(0),
+  it.each(["git push", "git push --set-upstream origin pr/x", "gh pr merge 12 --merge"])(
+    "asks the owner before %s",
+    (cmd) => expect(decision(cmd)).toBe("ask"),
   );
+  it.each([
+    "git add -A",
+    "git commit -m x",
+    "git switch -c pr/x origin/main",
+    "git cherry-pick abc123",
+    "gh pr create --fill",
+    "git status",
+    "git log --oneline",
+    "git branch -a",
+  ])("allows %s without asking", (cmd) => {
+    expect(bash(cmd)).toBe(0);
+    expect(decision(cmd)).toBe("");
+  });
 });
 
 describe("guard: generated files", () => {
