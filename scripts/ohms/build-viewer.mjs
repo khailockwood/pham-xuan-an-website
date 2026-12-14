@@ -28,6 +28,11 @@
  *     </html>, clear a size floor, and render one index segment per <point> in
  *     the source XML. Any failure aborts the build.
  *
+ * Two reductions run after rendering: transform() drops the duplicate data-ref
+ * attribute the viewer writes on each annotation (assertSameMarkup() proves
+ * nothing else moved), and pruneUnusedAssets() deletes viewer files no page
+ * loads (other players, spare jQuery copies, unused images).
+ *
  * Run it whenever the OHMS XML in public/ohms/ changes:
  *     node scripts/ohms/build-viewer.mjs
  *
@@ -154,6 +159,18 @@ const VIEWER_PATCHES = [
     // Upstream: uklibraries/ohms-viewer @ viewer_4.0, tmpl/player_other.tmpl.php:41.
     why: "count(null) TypeError on non-Aviary video interviews (PHP 8)",
   },
+  {
+    file: "tmpl/player_other.tmpl.php",
+    find: 'type="audio/<?php echo $mediaFormat ?>"',
+    replace: `type="audio/<?php echo ['m4a' => 'mp4', 'mp3' => 'mpeg'][$mediaFormat] ?? $mediaFormat ?>"`,
+    // The template builds the MIME type from the file extension, so .m4a
+    // becomes "audio/m4a", which is not a media type: Chrome's canPlayType()
+    // returns "" for it, and video.js shows "No compatible source was found
+    // for this media" over a file that plays fine. .mp3 becomes the
+    // non-standard "audio/mp3"; "audio/mpeg" is the registered type.
+    // Upstream: uklibraries/ohms-viewer @ viewer_4.0, tmpl/player_other.tmpl.php:28.
+    why: "extension used as MIME type (audio/m4a breaks the m4a recordings)",
+  },
 ];
 
 async function applyViewerPatches() {
@@ -249,6 +266,11 @@ function transform(html, id, file) {
   // configured: a request to Google that records nothing. Drop it.
   html = html.replace(/<!-- Google tag \(gtag\.js\) -->[\s\S]*?gtag\('config', ''\);?\s*<\/script>/, "");
 
+  // The viewer writes data-ref twice on every transcript annotation, with the
+  // same value. HTML parsers keep only the first, so dropping the second is
+  // invisible to the browser (about 1,400 attributes on the largest page).
+  html = html.replace(/(\sdata-ref="([^"]*)")\sdata-ref="\2"/g, "$1");
+
   const headInjection = `<link rel="stylesheet" href="ohms-embed.css">`;
   const bodyInjection =
     `<script src="ohms-search-shim.js"></script>\n` +
@@ -307,6 +329,87 @@ function assertBakedPage({ id, html, points }) {
     throw new Error(
       `${id}: ${segments} index segments rendered but the source XML has ${points} <point> elements`,
     );
+}
+
+/**
+ * transform() may only rewrite URLs, drop the analytics tag and the duplicate
+ * attribute, and append our two tags. The shims and the viewer's own JS read
+ * this markup, so its counts must survive unchanged.
+ */
+function assertSameMarkup(id, before, after) {
+  const count = (html, re) => (html.match(re) || []).length;
+  for (const [what, re] of [
+    ["index jump links", /class="[^"]*\bindexJumpLink\b/g],
+    ["segment anchors", /id="link\d+"/g],
+    ["annotation refs", /\sdata-ref="/g],
+    ["pop-up pagination", /class="simple-pagination"/g],
+  ]) {
+    const a = count(before, re);
+    const b = count(after, re);
+    // Annotation refs drop by exactly the duplicates removed; everything else is equal.
+    const dupes = count(before, /\sdata-ref="([^"]*)"\sdata-ref="\1"/g);
+    const want = what === "annotation refs" ? a - dupes : a;
+    if (b !== want) throw new Error(`${id}: transform changed ${what} (${a} → ${b}, expected ${want})`);
+  }
+}
+
+/**
+ * Delete viewer assets that nothing loads. The viewer chooses its player script
+ * per page when it renders, so "used" is read from the baked pages themselves:
+ * a file is kept if a page references its path, a kept stylesheet references
+ * it with url(), or a kept script mentions its file name. Script mentions are
+ * matched by name alone, which keeps anything a script might build a path to.
+ * Repeats until nothing new is kept. src/test/ohms-viewer.test.ts checks the
+ * result independently: every file a baked page links to must exist.
+ */
+async function pruneUnusedAssets(dest) {
+  const all = [];
+  const walk = async (dir) => {
+    for (const e of await fs.readdir(dir, { withFileTypes: true })) {
+      const p = path.join(dir, e.name);
+      if (e.isDirectory()) await walk(p);
+      else all.push(path.relative(dest, p).split(path.sep).join("/"));
+    }
+  };
+  for (const dir of ASSET_DIRS) if (existsSync(path.join(dest, dir))) await walk(path.join(dest, dir));
+
+  const clean = (ref) => ref.split(/[?#]/)[0].replace(/^\.\//, "");
+  const read = (rel) => fs.readFile(path.join(dest, rel), "utf8");
+
+  const keep = new Set();
+  const pages = (await fs.readdir(dest)).filter((f) => f.endsWith(".html"));
+  for (const page of pages) {
+    const html = await read(page);
+    for (const [, ref] of html.matchAll(/\s(?:src|href)="([^"]+)"/g)) keep.add(clean(ref));
+  }
+
+  const scanned = new Set();
+  let grew = true;
+  while (grew) {
+    grew = false;
+    const text = all.filter((f) => keep.has(f) && /\.(css|js)$/.test(f) && !scanned.has(f));
+    for (const f of text) {
+      scanned.add(f);
+      const body = await read(f);
+      if (f.endsWith(".css")) {
+        for (const [, ref] of body.matchAll(/url\(\s*['"]?([^'")]+)['"]?\s*\)/g)) {
+          if (/^(?:data:|https?:|\/\/)/.test(ref)) continue;
+          keep.add(path.posix.normalize(path.posix.join(path.posix.dirname(f), clean(ref))));
+        }
+      } else {
+        for (const g of all) if (!keep.has(g) && body.includes(path.posix.basename(g))) keep.add(g);
+      }
+      grew = true;
+    }
+  }
+
+  const drop = all.filter((f) => !keep.has(f));
+  let bytes = 0;
+  for (const f of drop) {
+    bytes += (await fs.stat(path.join(dest, f))).size;
+    await fs.rm(path.join(dest, f));
+  }
+  return { files: drop.length, bytes };
 }
 
 async function copyAssets(dest) {
@@ -415,12 +518,16 @@ async function main() {
       const raw = await res.text();
       assertBakedPage({ id, html: raw, points });
       const html = transform(raw, id, file);
+      assertSameMarkup(id, raw, html);
       const bytes = Buffer.byteLength(html, "utf8");
       await fs.writeFile(path.join(STAGE, `${id}.html`), html, "utf8");
       // segments === points is guaranteed by assertBakedPage, so record it once.
       manifest.push({ id, file, segments: points, bytes });
       log(`baked ${id}.html  (${points} index segments, ${bytes} B)`);
     }
+
+    const pruned = await pruneUnusedAssets(STAGE);
+    log(`pruned ${pruned.files} unused viewer assets (${Math.round(pruned.bytes / 1024)} KB)`);
 
     await fs.writeFile(
       path.join(STAGE, "manifest.json"),
