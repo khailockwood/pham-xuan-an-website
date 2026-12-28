@@ -12,20 +12,26 @@ import {
   voices,
   type Interview,
 } from "@/content/interviews";
-import { SHARED_SCALE, stripLegend } from "@/content/passages";
 import { interviewsDek, resultCount } from "@/content/project";
 import { matchingPassages, snippetSource, ui } from "@/content/site";
 import { segmentHref, segmentsOf } from "@/lib/ohms-highlights";
 import { timecode } from "@/content/passages";
 import { fold, loadSearchIndex, matchPassages, queryWords, type PassageHit, type SearchIndex } from "@/lib/passage-search";
 import { Input } from "@/components/ui/input";
-import { PassageStrip, StripAxis } from "@/components/PassageStrip";
+import { PassageList } from "@/components/PassageList";
 
 /* Same order as the homepage: Ẩn's own recordings first, then everyone else,
-   each group by surname, so no voice is ranked by medium or by date. */
+   each group by surname, so no voice is ranked by medium or by date. A voice
+   with no indexed recording yet (Berman, December 2026) goes to the bottom
+   (owner): its rows have no passages to list, and it rejoins its place once
+   an index is published. */
 const surname = (name: string) => name.split(" ").pop() ?? name;
+const indexed = (v: (typeof voices)[number]) => v.recordings.some((iv) => segmentsOf(iv).length > 0);
 const ordered = [...voices].sort(
-  (a, b) => Number(b.withAn) - Number(a.withAn) || surname(a.name).localeCompare(surname(b.name))
+  (a, b) =>
+    Number(indexed(b)) - Number(indexed(a)) ||
+    Number(b.withAn) - Number(a.withAn) ||
+    surname(a.name).localeCompare(surname(b.name))
 );
 
 /** Names and titles a search can match for one recording, in both languages,
@@ -148,17 +154,18 @@ const Interviews = () => {
               value={q}
               onChange={(e) => setQ(e.target.value)}
               placeholder={t(ui.search)}
+              aria-describedby="interview-search-scope"
               className="border-strong bg-background pl-9"
             />
           </div>
-          <p role="status" className="meta-label mt-2">
+          {/* What the search covers sits under the box it describes. */}
+          <p id="interview-search-scope" className="meta-label mt-2">
+            {t(ui.searchScope)}
+          </p>
+          <p role="status" className="meta-label mt-1">
             {!q ? "" : status === "loading" ? t(ui.searchLoading) : t(resultCount(shown))}
             {status === "failed" && <span className="mt-1 block">{t(ui.searchFailed)}</span>}
           </p>
-        </div>
-        <div className="space-y-2 self-end">
-          <p className="meta-label max-w-[38rem]">{t(ui.searchScope)}</p>
-          <p className="meta-label max-w-[38rem]">{t(stripLegend)}</p>
         </div>
       </div>
 
@@ -166,12 +173,6 @@ const Interviews = () => {
         <p className="prose-measure mt-10 text-ink-soft">{t(ui.noResults)}</p>
       ) : (
         <>
-          {/* the shared scale, over the strip column */}
-          <div className="mt-10 hidden lg:grid lg:grid-cols-[minmax(0,4fr)_minmax(0,8fr)] lg:gap-x-10">
-            <span />
-            <StripAxis scale={SHARED_SCALE} />
-          </div>
-
           {groups.map((v) => {
             const note = voiceNotes[v.name];
             const heading = v.withAn
@@ -209,9 +210,10 @@ const Interviews = () => {
                           </div>
                         </dl>
                       </div>
-                      <PassageStrip iv={iv} scale={SHARED_SCALE} className="lg:pt-1" />
-                      {hits.length > 0 && (
-                        <div className="lg:col-start-2">
+                      {/* A search shows the passages it matched; otherwise the
+                          recording's own index, as a table of contents. */}
+                      {hits.length > 0 ? (
+                        <div>
                           <p className="meta-label">{t(matchingPassages(hits.length))}</p>
                           <ul className="mt-1">
                             {hits.map((h) => (
@@ -219,6 +221,8 @@ const Interviews = () => {
                             ))}
                           </ul>
                         </div>
+                      ) : (
+                        <PassageList iv={iv} />
                       )}
                     </li>
                   ))}

@@ -41,14 +41,6 @@ export const passagesOf = (iv: Interview): Passage[] => {
   });
 };
 
-/** The longest indexed recording, rounded up to the hour: the one scale
- *  every strip on the Interviews page is drawn to, so their lengths compare. */
-export const SHARED_SCALE = (() => {
-  const longest = Math.max(
-    ...interviews.filter((iv) => segmentsOf(iv).length > 0).map((iv) => durationSeconds(iv.duration))
-  );
-  return Math.ceil(longest / 3600) * 3600;
-})();
 
 /** "00:28:34" from seconds, for the readout. A machine value, set in mono. */
 export const timecode = (seconds: number) =>
@@ -82,8 +74,14 @@ export const stripLabel = (title: string, total: number): Bilingual => ({
   vi: `Các đoạn được lập chỉ mục trong ${title}, tổng cộng ${total} đoạn`,
 });
 
-export const stripLegend: Bilingual = {
-  en: "Each bar is one recording, drawn to the same scale. Filled passages are in Ẩn's own words or name him.",
+/** The Interviews page's passage list: open the rest, or fold it back. */
+export const showAllPassages = (n: number): Bilingual => ({
+  en: `Show all ${n} passages`,
   // TODO: verify VI
-  vi: "Mỗi thanh là một bản ghi, vẽ theo cùng một thang. Các đoạn tô màu là lời ông Ẩn hoặc có nhắc tên ông.",
-};
+  vi: `Xem cả ${n} đoạn`,
+});
+export const showFirstPassages = (n: number): Bilingual => ({
+  en: `Show the first ${n}`,
+  // TODO: verify VI
+  vi: `Chỉ xem ${n} đoạn đầu`,
+});
