@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from "react";
-import { Link } from "react-router-dom";
+import { Link, useSearchParams } from "react-router-dom";
 import { Search } from "lucide-react";
 import { useLanguage } from "@/contexts/LanguageContext";
 import { usePageTitle } from "@/hooks/use-page-title";
@@ -82,7 +82,20 @@ const Hit = ({ slug, hit }: { slug: string; hit: PassageHit }) => {
 const Interviews = () => {
   const { t } = useLanguage();
   usePageTitle({ en: "Interviews", vi: "Phỏng vấn" });
-  const [q, setQ] = useState("");
+  /* The search lives in the URL (?q=), so a search can be shared or cited and
+     survives a refresh. */
+  const [params, setParams] = useSearchParams();
+  const q = params.get("q") ?? "";
+  const setQ = (value: string) =>
+    setParams(
+      (prev) => {
+        const next = new URLSearchParams(prev);
+        if (value) next.set("q", value);
+        else next.delete("q");
+        return next;
+      },
+      { replace: true }
+    );
   const [text, setText] = useState<SearchIndex | null>(null);
   const [status, setStatus] = useState<Status>("idle");
 
@@ -140,8 +153,8 @@ const Interviews = () => {
           </div>
           <p role="status" className="meta-label mt-2">
             {!q ? "" : status === "loading" ? t(ui.searchLoading) : t(resultCount(shown))}
+            {status === "failed" && <span className="mt-1 block">{t(ui.searchFailed)}</span>}
           </p>
-          {status === "failed" && <p className="meta-label mt-1">{t(ui.searchFailed)}</p>}
         </div>
         <div className="space-y-2 self-end">
           <p className="meta-label max-w-[38rem]">{t(ui.searchScope)}</p>
