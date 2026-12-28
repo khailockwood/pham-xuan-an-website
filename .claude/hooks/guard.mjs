@@ -52,7 +52,11 @@ if (tool === "Bash") {
     } catch {
       /* not a repository: nothing to guard */
     }
-    if (branch === "main" || branch === "master") {
+    // The branch is read before the shell runs, so a command that switches to
+    // main and then commits (`git switch main && git commit`) is caught by its
+    // text. `origin/main` as a start point is fine: only a bare main counts.
+    const toMain = /\bgit\s+(?:switch|checkout)\b[^|;&]*?(?<![\w/.-])(?:main|master)(?![\w/.-])/.test(cmd);
+    if (branch === "main" || branch === "master" || toMain) {
       block("Each change gets its own branch and PR: create one from origin/main before committing.");
     }
   }
