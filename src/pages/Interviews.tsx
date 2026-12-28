@@ -141,15 +141,19 @@ const Interviews = () => {
               value={q}
               onChange={(e) => setQ(e.target.value)}
               placeholder={t(ui.search)}
+              aria-describedby="interview-search-scope"
               className="border-strong bg-background pl-9"
             />
           </div>
-          <p role="status" className="meta-label mt-2">
+          {/* What the search covers sits under the box it describes. */}
+          <p id="interview-search-scope" className="meta-label mt-2">
+            {t(ui.searchScope)}
+          </p>
+          <p role="status" className="meta-label mt-1">
             {!q ? "" : status === "loading" ? t(ui.searchLoading) : t(resultCount(shown))}
           </p>
           {status === "failed" && <p className="meta-label mt-1">{t(ui.searchFailed)}</p>}
         </div>
-        <p className="meta-label max-w-[38rem] self-end">{t(ui.searchScope)}</p>
       </div>
 
       {groups.length === 0 ? (
