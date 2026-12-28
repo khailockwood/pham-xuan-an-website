@@ -81,6 +81,10 @@ export const segmentsOf = (iv: Pick<Interview, "ohmsXml">): OhmsIndexSegment[] =
 export const segmentCountOf = (iv: Pick<Interview, "ohmsXml">): number =>
   (iv.ohmsXml && ohmsIndex[iv.ohmsXml]?.segmentCount) || 0;
 
+/** True when the interview's OHMS export carries a published transcript. */
+export const hasTranscript = (iv: Pick<Interview, "ohmsXml">): boolean =>
+  Boolean(iv.ohmsXml && ohmsIndex[iv.ohmsXml]?.transcript);
+
 /** Shorthand for the common case: this interview's first `count` topics. */
 export const highlightsOf = (iv: Pick<Interview, "ohmsXml">, count: number) =>
   pickHighlights(segmentsOf(iv), count);

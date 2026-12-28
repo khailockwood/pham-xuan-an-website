@@ -60,6 +60,10 @@ export const Layout = ({ children }: { children: ReactNode }) => {
     return () => window.removeEventListener("scroll", onScroll);
   }, []);
 
+  /* The homepage and About page carry their own citation section, so the
+     footer does not repeat it there. */
+  const pageCites = location.pathname === "/" || location.pathname === "/about-project";
+
   return (
     <div className="min-h-screen flex flex-col overflow-x-clip bg-background text-foreground">
       <header
@@ -157,12 +161,14 @@ export const Layout = ({ children }: { children: ReactNode }) => {
                 </Link>
               ))}
             </div>
-            <div>
-              <div className="text-label mb-3.5 font-medium text-pine-pale">
-                {t({ en: "Cite this archive", vi: "Trích dẫn kho lưu trữ" })}
+            {!pageCites && (
+              <div>
+                <div className="text-label mb-3.5 font-medium text-pine-pale">
+                  {t({ en: "Cite this archive", vi: "Trích dẫn kho lưu trữ" })}
+                </div>
+                <p className="text-label leading-relaxed text-paper/70">{t(cite)}</p>
               </div>
-              <p className="text-label leading-relaxed text-paper/70">{t(cite)}</p>
-            </div>
+            )}
           </div>
           <div className="mt-11 flex flex-col gap-2 border-t border-paper/[0.18] pt-5 text-label text-paper/70 sm:flex-row sm:justify-between">
             <span>

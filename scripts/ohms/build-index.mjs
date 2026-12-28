@@ -119,8 +119,13 @@ async function main() {
     const untitled = segments.filter((s) => !s.title).length;
     if (untitled) log(`warning: ${id} has ${untitled} segment(s) with an empty <title>`);
 
+    // A transcript counts as published when the export carries text in either
+    // the WebVTT field the current exports use or the older synced field.
+    const transcript = /<vtt_transcript>\s*\S[\s\S]*?<\/vtt_transcript>|<transcript>\s*\S[\s\S]*?<\/transcript>/.test(xml);
+    if (!transcript) log(`note: ${id} carries no transcript`);
+
     total += segments.length;
-    entries.push({ key: `/ohms/${file}`, id, segments });
+    entries.push({ key: `/ohms/${file}`, id, segments, transcript });
     log(`${id}: ${segments.length} segment${segments.length === 1 ? "" : "s"}`);
   }
 
@@ -128,6 +133,7 @@ async function main() {
     .map(
       (e) => `  ${ts(e.key)}: {
     id: ${ts(e.id)},
+    transcript: ${e.transcript},
     segmentCount: ${e.segments.length},
     segments: [
 ${e.segments
@@ -164,6 +170,8 @@ export type OhmsIndexSegment = {
 export type OhmsIndexEntry = {
   /** The export's OHMS record id, e.g. "interview36980". */
   id: string;
+  /** True when the export carries a transcript (WebVTT or the older field). */
+  transcript: boolean;
   segmentCount: number;
   segments: OhmsIndexSegment[];
 };

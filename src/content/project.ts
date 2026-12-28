@@ -40,11 +40,6 @@ export const teamNote: Bilingual = {
   vi: "Dự án do giảng viên, cán bộ và sinh viên nghiên cứu tại Đại học Dartmouth và Đại học Fulbright Việt Nam thực hiện. Danh sách tên và phần ghi công đầy đủ sẽ được công bố tại đây.",
 };
 
-export const partnersNote: Bilingual = {
-  en: "In the United States and Vietnam.",
-  vi: "Ở Hoa Kỳ và Việt Nam.",
-};
-
 export type Partner = {
   name: Bilingual;
   sub: Bilingual;

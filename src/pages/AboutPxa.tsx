@@ -10,6 +10,7 @@ import {
   recordHeads,
   recordModes,
   sidePassages,
+  sidePassagesNote,
   twoNames,
   type PassageRef,
   type RecordSide,
@@ -221,13 +222,7 @@ const AboutPxa = () => {
             knew him speak to it. Each opens the recording at that moment. */}
         <div className="mt-section">
           <h2 className="font-display text-sub">{t({ en: "Both sides, in the recordings", vi: "Cả hai mặt, trong các bản ghi" })}</h2>
-          <p className="meta-label mt-1 max-w-[40rem]">
-            {t({
-              en: "See Interviews and Bibliography pages for the list of full sources",
-              // TODO: verify VI
-              vi: "Các đoạn lấy từ chỉ mục của chính các cuộc phỏng vấn, do dự án sắp xếp theo nhóm.",
-            })}
-          </p>
+          <p className="meta-label mt-1 max-w-[40rem]">{t(sidePassagesNote)}</p>
           <div className="mt-8 grid gap-10 md:grid-cols-2 md:gap-x-8">
             <Passages side="seen" />
             <Passages side="also" />

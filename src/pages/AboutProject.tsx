@@ -11,7 +11,6 @@ import {
   methodology,
   mission,
   noIndexYet,
-  partnersNote,
   passagesLabel,
   pendingIndexLine,
   presentation,
@@ -246,7 +245,6 @@ const AboutProject = () => {
       <section className="border-t border-border">
         <div className="container py-section lg:py-section-lg">
           <h2 className="font-display text-head">{t({ en: "Partners", vi: "Đối tác" })}</h2>
-          <p className="prose-measure mt-4 text-body text-ink-soft">{t(partnersNote)}</p>
 
           <div className="mt-stack">
             <Partners />

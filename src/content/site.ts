@@ -32,8 +32,8 @@ export const ui = {
   search: { en: "A name, a place, a word someone said", vi: "Một cái tên, một địa danh, một lời đã nói" },
   // TODO: verify VI
   searchScope: {
-    en: "Covers names, titles and the index of every passage. Full transcripts are not published yet.",
-    vi: "Tìm trong tên, tiêu đề và chỉ mục của từng đoạn. Bản ghi lời đầy đủ chưa được công bố.",
+    en: "Covers names, titles and each passage's index entry and transcript excerpt.",
+    vi: "Tìm trong tên, tiêu đề, cùng mục chỉ mục và đoạn chép lời của từng đoạn.",
   },
   // TODO: verify VI
   searchLoading: { en: "Loading the passage text", vi: "Đang tải nội dung các đoạn" },

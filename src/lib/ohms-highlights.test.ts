@@ -4,6 +4,7 @@ import { describe, expect, it } from "vitest";
 import { ohmsIndex, ohmsSegmentTotal } from "@/content/ohms-index";
 import {
   formatTimecode,
+  hasTranscript,
   highlightsOf,
   isAdministrativeSegment,
   parseSegmentHash,
@@ -147,5 +148,21 @@ describe("the baked viewer honours the segment hash", () => {
         expect(html).toContain(`id="link${s.time}"`);
       }
     }
+  });
+});
+
+describe("hasTranscript", () => {
+  it("matches whether each export carries transcript text", () => {
+    for (const [key, entry] of Object.entries(ohmsIndex)) {
+      const xml = readFileSync(resolve(process.cwd(), "public", key.slice(1)), "utf8");
+      const carries = /<vtt_transcript>\s*\S/.test(xml) || /<transcript>\s*\S/.test(xml);
+      expect(hasTranscript({ ohmsXml: key })).toBe(carries);
+      expect(entry.transcript).toBe(carries);
+    }
+  });
+
+  it("is false for a recording with no export", () => {
+    expect(hasTranscript({})).toBe(false);
+    expect(hasTranscript({ ohmsXml: "/ohms/missing.xml" })).toBe(false);
   });
 });
