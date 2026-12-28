@@ -1,5 +1,5 @@
-import { useMemo, useState } from "react";
-import { Link } from "react-router-dom";
+import { useMemo } from "react";
+import { Link, useSearchParams } from "react-router-dom";
 import { Search } from "lucide-react";
 import { useLanguage } from "@/contexts/LanguageContext";
 import { usePageTitle } from "@/hooks/use-page-title";
@@ -55,10 +55,34 @@ const Chip = ({ on, onClick, children }: { on: boolean; onClick: () => void; chi
 const Bibliography = () => {
   const { t } = useLanguage();
   usePageTitle({ en: "Bibliography", vi: "Thư mục" });
-  const [decade, setDecade] = useState<number | null | "all">("all");
-  const [kind, setKind] = useState<string | null>(null);
-  const [lang, setLang] = useState<string | null>(null);
-  const [q, setQ] = useState("");
+  /* Search and filters live in the URL (?q=&decade=&kind=&lang=), so a
+     filtered list can be shared and survives a refresh. An undated decade is
+     `decade=undated`; a value that names nothing is ignored. */
+  const [params, setParams] = useSearchParams();
+  const setParam = (key: string, value: string | null) =>
+    setParams(
+      (prev) => {
+        const next = new URLSearchParams(prev);
+        if (value) next.set(key, value);
+        else next.delete(key);
+        return next;
+      },
+      { replace: true }
+    );
+  const q = params.get("q") ?? "";
+  const decadeParam = params.get("decade");
+  const decade: number | null | "all" =
+    decadeParam === "undated" && decades.includes(null)
+      ? null
+      : decadeParam && decades.includes(Number(decadeParam))
+        ? Number(decadeParam)
+        : "all";
+  const kind = kinds.some((k) => k.en === params.get("kind")) ? params.get("kind") : null;
+  const lang = langs.find((l) => l === params.get("lang")) ?? null;
+  const setQ = (value: string) => setParam("q", value || null);
+  const setDecade = (d: number | null | "all") => setParam("decade", d === "all" ? null : d === null ? "undated" : String(d));
+  const setKind = (k: string | null) => setParam("kind", k);
+  const setLang = (l: string | null) => setParam("lang", l);
 
   const shown = useMemo(() => {
     const words = queryWords(q);
@@ -112,16 +136,18 @@ const Bibliography = () => {
         </div>
 
         <div className="space-y-4">
-          <fieldset>
-            <legend className="meta-label mb-2">{t({ en: "Decade", vi: "Thập niên" })}</legend>
-            <div className="flex flex-wrap gap-2">
-              {decades.map((d) => (
-                <Chip key={d ?? "undated"} on={decade === d} onClick={() => setDecade(decade === d ? "all" : d)}>
-                  {d === null ? t({ en: "Undated", vi: "Chưa rõ năm" }) : t({ en: `${d}s`, vi: `Thập niên ${d}` })}
-                </Chip>
-              ))}
-            </div>
-          </fieldset>
+          {decades.length > 1 && (
+            <fieldset>
+              <legend className="meta-label mb-2">{t({ en: "Decade", vi: "Thập niên" })}</legend>
+              <div className="flex flex-wrap gap-2">
+                {decades.map((d) => (
+                  <Chip key={d ?? "undated"} on={decade === d} onClick={() => setDecade(decade === d ? "all" : d)}>
+                    {d === null ? t({ en: "Undated", vi: "Chưa rõ năm" }) : t({ en: `${d}s`, vi: `Thập niên ${d}` })}
+                  </Chip>
+                ))}
+              </div>
+            </fieldset>
+          )}
           {(kinds.length > 1 || langs.length > 1) && (
             <div className="flex flex-wrap gap-x-8 gap-y-4">
               {kinds.length > 1 && (
