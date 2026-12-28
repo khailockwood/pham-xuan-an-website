@@ -1,9 +1,10 @@
 #!/usr/bin/env node
-// PreToolUse: refuse edits to generated files and history rewrites, and put
-// anything that reaches GitHub (git push, gh pr merge) in front of the owner as
-// an approval prompt (CLAUDE.md, "Working rules"). Branches, staging, commits
-// and opening PRs are Claude's to do. Exit 2 sends a refusal reason to Claude;
+// PreToolUse: refuse edits to generated files, history rewrites and merging a
+// pull request (only the owner merges), and put a git push in front of the
+// owner as an approval prompt (CLAUDE.md, "Working rules"). Branches, staging,
+// commits and opening PRs are Claude's to do. Exit 2 sends a refusal reason to Claude;
 // a permissionDecision of "ask" makes Claude Code ask the owner first.
+import { execFileSync } from "node:child_process";
 import { relative } from "node:path";
 
 const GENERATED = [
@@ -40,10 +41,27 @@ if (tool === "Bash") {
   if (/\bgit\s+(?:reset|rebase|merge)\b|\bgit\s+push\b[^|;&]*\s(?:-f|--force(?:-with-lease)?)\b|\bgit\s+branch\s+-D\b/.test(cmd)) {
     block("History stays with the owner: no reset, rebase, local merge, force push or branch deletion.");
   }
+  if (/\bgh\s+pr\s+merge\b|\bgh\s+api\b[^|;&]*\/pulls\/\d+\/merge\b/.test(cmd)) {
+    block("Only the owner merges pull requests. Leave the PR open and tell the owner it is ready.");
+  }
+  // Every change gets its own branch and PR, so nothing is committed on main.
+  if (/\bgit\s+commit\b/.test(cmd)) {
+    let branch = "";
+    try {
+      branch = execFileSync("git", ["branch", "--show-current"], { cwd: input.cwd || root, encoding: "utf8" }).trim();
+    } catch {
+      /* not a repository: nothing to guard */
+    }
+    // The branch is read before the shell runs, so a command that switches to
+    // main and then commits (`git switch main && git commit`) is caught by its
+    // text. `origin/main` as a start point is fine: only a bare main counts.
+    const toMain = /\bgit\s+(?:switch|checkout)\b[^|;&]*?(?<![\w/.-])(?:main|master)(?![\w/.-])/.test(cmd);
+    if (branch === "main" || branch === "master" || toMain) {
+      block("Each change gets its own branch and PR: create one from origin/main before committing.");
+    }
+  }
   if (/\bgit\s+push\b/.test(cmd)) {
     askOwner = "This pushes to GitHub. Approve only after reading the summary of what is being pushed.";
-  } else if (/\bgh\s+pr\s+merge\b/.test(cmd)) {
-    askOwner = "This merges a pull request on GitHub.";
   }
   // Block only when a generated path is the *target* of a write: a redirect
   // into it, sed -i / tee / rm / truncate on it, or the destination of cp / mv.

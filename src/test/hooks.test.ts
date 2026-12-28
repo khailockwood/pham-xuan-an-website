@@ -27,17 +27,26 @@ const decision = (command: string) => {
 };
 
 describe("guard: git", () => {
-  it.each(["git reset --hard", "git rebase main", "git merge main", "git push --force", "git push -f origin x", "git branch -D x"])(
+  it.each([
+    "git reset --hard",
+    "git rebase main",
+    "git merge main",
+    "git push --force",
+    "git push -f origin x",
+    "git branch -D x",
+    "gh pr merge 12 --merge",
+    "gh pr merge --squash",
+    "gh api -X PUT repos/o/r/pulls/12/merge",
+  ])(
     "blocks %s",
     (cmd) => expect(bash(cmd)).toBe(2),
   );
-  it.each(["git push", "git push --set-upstream origin pr/x", "gh pr merge 12 --merge"])(
+  it.each(["git push", "git push --set-upstream origin pr/x"])(
     "asks the owner before %s",
     (cmd) => expect(decision(cmd)).toBe("ask"),
   );
   it.each([
     "git add -A",
-    "git commit -m x",
     "git switch -c pr/x origin/main",
     "git cherry-pick abc123",
     "gh pr create --fill",
@@ -48,6 +57,32 @@ describe("guard: git", () => {
     expect(bash(cmd)).toBe(0);
     expect(decision(cmd)).toBe("");
   });
+});
+
+describe("guard: commits need their own branch", () => {
+  /** A throwaway repository checked out on `branch`, as the hook's cwd. */
+  const commitOn = (branch: string, command = "git commit -m x") => {
+    const dir = mkdtempSync(join(tmpdir(), "guard-branch-"));
+    try {
+      spawnSync("git", ["init", "-q", "-b", branch], { cwd: dir });
+      return exec("guard.mjs", { tool_name: "Bash", cwd: dir, tool_input: { command } }).status;
+    } finally {
+      rmSync(dir, { recursive: true, force: true });
+    }
+  };
+  it("blocks a commit on main", () => expect(commitOn("main")).toBe(2));
+  it("allows a commit on a change branch", () => expect(commitOn("copy-fixes")).toBe(0));
+  it.each([
+    "git switch main && git commit -m x",
+    "git checkout main; git commit -m x",
+    "git checkout -q master && git add -A && git commit -m x",
+  ])("blocks switching to main and committing from a change branch: %s", (cmd) =>
+    expect(commitOn("copy-fixes", cmd)).toBe(2),
+  );
+  it.each([
+    "git switch -c pr/x origin/main && git commit -m x",
+    "git checkout -b fix-main-nav origin/main && git commit -m x",
+  ])("allows branching from origin/main and committing: %s", (cmd) => expect(commitOn("copy-fixes", cmd)).toBe(0));
 });
 
 describe("guard: generated files", () => {

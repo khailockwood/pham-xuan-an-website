@@ -53,10 +53,16 @@ npm run media:check # is every recording's media file still on its host? (networ
 
 ## Working rules
 
-- **One branch and one PR per change.** Branch from `origin/main`, commit,
-  push with `--set-upstream`, open the PR, merge it with a merge commit, then
-  start the next change from the updated `main`. Summarize what a push contains
-  before running it: every push and merge waits for the owner's approval.
+- **One branch and one PR per change (owner).** Every PR has its own branch,
+  made fresh from `origin/main`, and deals with one change. Split a large piece
+  of work into several PRs, one per change (copy, styles, behaviour, tooling),
+  rather than one PR that does everything. Never commit on `main`; the guard
+  hook refuses it. Commit, push with `--set-upstream` and open the PR.
+  Summarize what a push contains before running it: every push waits for the
+  owner's approval.
+- **Only the owner merges (owner).** Claude never merges a pull request, by
+  `gh pr merge`, the API or any other route; the guard hook refuses it. Leave
+  the PR open, say it is ready, and start the next change from `origin/main`.
 - **Done** is checked for you: the Stop hook runs typecheck, tests, lint and
   build whenever the tree changed.
 - When a check fails, fix the work, not the check. Only the owner loosens a
