@@ -21,7 +21,7 @@ export const LanguageToggle = ({
   return (
     <div
       className={cn(
-        "inline-flex items-center overflow-hidden rounded-sm border font-mono text-micro tracking-[0.06em]",
+        "inline-flex items-center overflow-hidden border font-mono text-micro tracking-[0.06em]",
         // A control boundary, so it needs 3:1 (WCAG 1.4.11): paper at 50% on
         // pine-deep clears it; on light grounds that is the control rule.
         onDark ? "border-paper/50" : "border-strong",

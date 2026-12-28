@@ -143,7 +143,7 @@ const BibliographyEntry = () => {
           </dl>
           <div>
             <h2 className="font-display text-lead">{t({ en: "Cite this source", vi: "Trích dẫn nguồn này" })}</h2>
-            <p className="mt-3 break-words border-l border-strong pl-4 text-body text-ink">
+            <p className="cite-block mt-3 break-words text-body">
               <Emphasis text={source.citation} />
             </p>
             {source.citationBuilt && (
@@ -160,7 +160,7 @@ const BibliographyEntry = () => {
                 href={source.url}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="mt-4 inline-flex border-b border-pine pb-0.5 text-body text-pine hover:text-pine-deep"
+                className="link-pine mt-4"
               >
                 {t({ en: "Find this source", vi: "Tìm nguồn này" })}
                 <span className="sr-only"> {t({ en: "(opens in a new tab)", vi: "(mở trong thẻ mới)" })}</span>

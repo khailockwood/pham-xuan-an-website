@@ -10,7 +10,6 @@ import { cn } from "@/lib/utils";
 export const Layout = ({ children }: { children: ReactNode }) => {
   const { t } = useLanguage();
   const [open, setOpen] = useState(false);
-  const [scrolled, setScrolled] = useState(false);
   const location = useLocation();
   const menuButton = useRef<HTMLButtonElement>(null);
 
@@ -50,15 +49,6 @@ export const Layout = ({ children }: { children: ReactNode }) => {
     return () => window.removeEventListener("keydown", onKey);
   }, [open]);
 
-  // Solid pine-green masthead on every page; it sits directly on the video hero
-  // on the homepage and reads as a formal bar over the white ground elsewhere.
-  // A shadow appears once scrolled to separate it from the content below.
-  useEffect(() => {
-    const onScroll = () => setScrolled(window.scrollY > 8);
-    onScroll();
-    window.addEventListener("scroll", onScroll, { passive: true });
-    return () => window.removeEventListener("scroll", onScroll);
-  }, []);
 
   /* The homepage and About page carry their own citation section, so the
      footer does not repeat it there. */
@@ -66,12 +56,9 @@ export const Layout = ({ children }: { children: ReactNode }) => {
 
   return (
     <div className="min-h-screen flex flex-col overflow-x-clip bg-background text-foreground">
-      <header
-        className={cn(
-          "on-dark sticky top-0 z-40 bg-pine-deep text-paper transition-shadow duration-300",
-          scrolled ? "shadow-[0_1px_0_hsl(var(--pine-deep)),0_6px_20px_-12px_rgba(0,0,0,0.5)]" : ""
-        )}
-      >
+      {/* A flat pine-deep band on every page: against the paper ground it
+          separates itself and stays flat as the page scrolls. */}
+      <header className="on-dark sticky top-0 z-40 bg-pine-deep text-paper">
         <div className="container flex h-16 items-center justify-between gap-5 md:h-[68px]">
           <Link to="/" className="min-w-0 font-display text-lg leading-tight tracking-[0.01em] text-paper">
             {t(siteName)}
@@ -105,14 +92,14 @@ export const Layout = ({ children }: { children: ReactNode }) => {
               aria-expanded={open}
               aria-label={t({ en: "Menu", vi: "Danh mục" })}
             >
-              {open ? <X size={20} /> : <Menu size={20} />}
+              {open ? <X size={20} aria-hidden /> : <Menu size={20} aria-hidden />}
             </button>
           </div>
         </div>
 
         {open && (
           <div className="xl:hidden border-t border-paper/15 bg-pine-deep">
-            <nav className="container py-4 flex flex-col gap-3 text-sm">
+            <nav className="container flex flex-col gap-3 py-4 text-label">
               {nav.map((n) => (
                 <NavLink
                   key={n.to}
@@ -121,7 +108,7 @@ export const Layout = ({ children }: { children: ReactNode }) => {
                   className={({ isActive }) =>
                     cn(
                       "py-1.5 transition-colors",
-                      isActive ? "text-paper underline decoration-pine-pale underline-offset-[6px]" : "text-paper/75 hover:text-paper"
+                      isActive ? "text-paper underline decoration-pine-pale underline-offset-[6px]" : "text-paper/80 hover:text-paper"
                     )
                   }
                 >
@@ -138,12 +125,12 @@ export const Layout = ({ children }: { children: ReactNode }) => {
       </main>
 
       {/* The pine-deep band closes the page; no coloured rule above it. */}
-      <footer className="on-dark bg-pine-deep text-paper/[0.82]">
+      <footer className="on-dark bg-pine-deep text-paper/80">
         <div className="container py-14">
           <div className="grid gap-10 md:grid-cols-[1.4fr_1fr_1fr]">
             <div>
               <div className="mb-2.5 font-display text-lead text-paper">{t(siteName)}</div>
-              <p className="max-w-[26em] text-sm leading-relaxed text-paper/70">
+              <p className="max-w-[26em] text-label leading-relaxed text-paper/70">
                 {t(ui.footerRights)}
               </p>
             </div>
@@ -155,7 +142,7 @@ export const Layout = ({ children }: { children: ReactNode }) => {
                 <Link
                   key={n.to}
                   to={n.to}
-                  className="mb-2 block text-sm text-paper/[0.78] hover:text-paper"
+                  className="mb-2 block text-label text-paper/80 transition-colors hover:text-paper"
                 >
                   {t(n.label)}
                 </Link>
@@ -176,7 +163,7 @@ export const Layout = ({ children }: { children: ReactNode }) => {
             </span>
             <span className="flex flex-wrap gap-x-6 gap-y-2">
               {legalNav.map((n) => (
-                <Link key={n.to} to={n.to} className="text-paper/[0.78] transition-colors hover:text-paper">
+                <Link key={n.to} to={n.to} className="text-paper/80 transition-colors hover:text-paper">
                   {t(n.label)}
                 </Link>
               ))}

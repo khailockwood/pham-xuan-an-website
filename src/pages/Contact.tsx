@@ -84,7 +84,7 @@ const Contact = () => {
         <div className="flex flex-wrap items-center gap-x-6 gap-y-3 pt-1">
           <button
             type="submit"
-            className="rounded-sm bg-pine px-6 py-3 text-label font-medium text-paper transition-colors hover:bg-pine-deep"
+            className="btn-pine"
           >
             {t(ui.send)}
           </button>

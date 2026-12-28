@@ -22,11 +22,11 @@ const NotFound = () => {
       <div className="mt-9 flex flex-wrap items-center gap-x-7 gap-y-4">
         <Link
           to="/interviews"
-          className="inline-flex items-center rounded-sm bg-pine px-6 py-3 text-label font-medium text-paper transition-colors hover:bg-pine-deep"
+          className="btn-pine"
         >
           {t({ en: "Go to the interviews", vi: "Đến phần phỏng vấn" })}
         </Link>
-        <Link to="/" className="border-b border-pine pb-0.5 text-label text-pine">
+        <Link to="/" className="link-pine">
           {t({ en: "Back to the home page", vi: "Về trang chủ" })}
         </Link>
       </div>
