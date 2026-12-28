@@ -60,3 +60,28 @@ describe("PassageList", () => {
     done();
   });
 });
+
+describe("Interviews page order", () => {
+  it("lists a voice with no indexed recording last", async () => {
+    const { default: Interviews } = await import("@/pages/Interviews");
+    const el = document.createElement("div");
+    document.body.appendChild(el);
+    const root = createRoot(el);
+    act(() => {
+      root.render(
+        <LanguageProvider>
+          <MemoryRouter>
+            <Interviews />
+          </MemoryRouter>
+        </LanguageProvider>,
+      );
+    });
+    const headings = [...el.querySelectorAll("h2")].map((h) => h.textContent ?? "");
+    const unindexedVoices = interviews
+      .filter((iv) => passagesOf(iv).length === 0)
+      .map((iv) => iv.interviewer);
+    if (unindexedVoices.length) expect(headings.at(-1)).toContain(unindexedVoices[0]);
+    act(() => root.unmount());
+    el.remove();
+  });
+});

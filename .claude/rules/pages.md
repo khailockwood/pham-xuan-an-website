@@ -51,7 +51,8 @@ each linking to `segmentHref`. The first four show and a button opens the rest.
 Every passage is set alike: no passage is marked as being about Ẩn (the
 passage strip that did this was removed from this page). While a search is
 active, a recording shows its matching passages instead. Unindexed recordings
-say so in a sentence. **Search covers what is said**: names, titles and each passage's
+say so in a sentence, and a voice with no indexed recording at all (Berman,
+for now) is listed last on this page (owner). **Search covers what is said**: names, titles and each passage's
 partial transcript, synopsis and keywords from `public/ohms-search.json`,
 fetched on the first keystroke (`lib/passage-search.ts`). Matching ignores case
 and diacritics; each hit links to its moment.

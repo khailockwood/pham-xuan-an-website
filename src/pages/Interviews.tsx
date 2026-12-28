@@ -21,10 +21,17 @@ import { Input } from "@/components/ui/input";
 import { PassageList } from "@/components/PassageList";
 
 /* Same order as the homepage: Ẩn's own recordings first, then everyone else,
-   each group by surname, so no voice is ranked by medium or by date. */
+   each group by surname, so no voice is ranked by medium or by date. A voice
+   with no indexed recording yet (Berman, December 2026) goes to the bottom
+   (owner): its rows have no passages to list, and it rejoins its place once
+   an index is published. */
 const surname = (name: string) => name.split(" ").pop() ?? name;
+const indexed = (v: (typeof voices)[number]) => v.recordings.some((iv) => segmentsOf(iv).length > 0);
 const ordered = [...voices].sort(
-  (a, b) => Number(b.withAn) - Number(a.withAn) || surname(a.name).localeCompare(surname(b.name))
+  (a, b) =>
+    Number(indexed(b)) - Number(indexed(a)) ||
+    Number(b.withAn) - Number(a.withAn) ||
+    surname(a.name).localeCompare(surname(b.name))
 );
 
 /** Names and titles a search can match for one recording, in both languages,
