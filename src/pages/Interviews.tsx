@@ -12,14 +12,13 @@ import {
   voices,
   type Interview,
 } from "@/content/interviews";
-import { SHARED_SCALE, stripLegend } from "@/content/passages";
 import { interviewsDek, resultCount } from "@/content/project";
 import { matchingPassages, snippetSource, ui } from "@/content/site";
 import { segmentHref, segmentsOf } from "@/lib/ohms-highlights";
 import { timecode } from "@/content/passages";
 import { fold, loadSearchIndex, matchPassages, queryWords, type PassageHit, type SearchIndex } from "@/lib/passage-search";
 import { Input } from "@/components/ui/input";
-import { PassageStrip, StripAxis } from "@/components/PassageStrip";
+import { PassageList } from "@/components/PassageList";
 
 /* Same order as the homepage: Ẩn's own recordings first, then everyone else,
    each group by surname, so no voice is ranked by medium or by date. */
@@ -143,22 +142,13 @@ const Interviews = () => {
           </p>
           {status === "failed" && <p className="meta-label mt-1">{t(ui.searchFailed)}</p>}
         </div>
-        <div className="space-y-2 self-end">
-          <p className="meta-label max-w-[38rem]">{t(ui.searchScope)}</p>
-          <p className="meta-label max-w-[38rem]">{t(stripLegend)}</p>
-        </div>
+        <p className="meta-label max-w-[38rem] self-end">{t(ui.searchScope)}</p>
       </div>
 
       {groups.length === 0 ? (
         <p className="prose-measure mt-10 text-ink-soft">{t(ui.noResults)}</p>
       ) : (
         <>
-          {/* the shared scale, over the strip column */}
-          <div className="mt-10 hidden lg:grid lg:grid-cols-[minmax(0,4fr)_minmax(0,8fr)] lg:gap-x-10">
-            <span />
-            <StripAxis scale={SHARED_SCALE} />
-          </div>
-
           {groups.map((v) => {
             const note = voiceNotes[v.name];
             const heading = v.withAn
@@ -196,9 +186,10 @@ const Interviews = () => {
                           </div>
                         </dl>
                       </div>
-                      <PassageStrip iv={iv} scale={SHARED_SCALE} className="lg:pt-1" />
-                      {hits.length > 0 && (
-                        <div className="lg:col-start-2">
+                      {/* A search shows the passages it matched; otherwise the
+                          recording's own index, as a table of contents. */}
+                      {hits.length > 0 ? (
+                        <div>
                           <p className="meta-label">{t(matchingPassages(hits.length))}</p>
                           <ul className="mt-1">
                             {hits.map((h) => (
@@ -206,6 +197,8 @@ const Interviews = () => {
                             ))}
                           </ul>
                         </div>
+                      ) : (
+                        <PassageList iv={iv} />
                       )}
                     </li>
                   ))}

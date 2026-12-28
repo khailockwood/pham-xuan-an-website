@@ -18,19 +18,14 @@ import { cn } from "@/lib/utils";
  * the recording at that point; hovering or focusing one names it, with its
  * timecode, in the line under the bar. Passages about Ẩn are filled pine.
  *
- * `scale` is the number of seconds the full width stands for. The Interviews
- * page passes one shared scale so lengths compare; an interview page passes
- * the recording's own length so its passages are wide enough to aim at.
-
+ * Used on an interview page, drawn to the recording's own length.
  */
 export const PassageStrip = ({
   iv,
-  scale,
   size = "row",
   className,
 }: {
   iv: Interview;
-  scale?: number;
   size?: "row" | "page";
   className?: string;
 }) => {
@@ -38,7 +33,7 @@ export const PassageStrip = ({
   const [active, setActive] = useState<Passage | null>(null);
   const passages = passagesOf(iv);
   const length = durationSeconds(iv.duration);
-  const full = scale ?? length;
+  const full = length;
 
   if (passages.length === 0 || full === 0) {
     return (
@@ -106,24 +101,3 @@ export const PassageStrip = ({
   );
 };
 
-/** Hour marks under a column of strips drawn to `scale`. */
-export const StripAxis = ({ scale, className }: { scale: number; className?: string }) => {
-  const { t } = useLanguage();
-  const hours = Array.from({ length: Math.floor(scale / 3600) + 1 }, (_, h) => h);
-  return (
-    <div aria-hidden className={cn("relative h-6 border-t border-strong", className)}>
-      {hours.map((h) => (
-        <span
-          key={h}
-          className={cn(
-            "meta-label absolute top-1 whitespace-nowrap tabular-nums",
-            h === 0 ? "" : h === hours.length - 1 ? "-translate-x-full" : "-translate-x-1/2"
-          )}
-          style={{ left: `${((h * 3600) / scale) * 100}%` }}
-        >
-          {h === 0 ? "0" : t({ en: `${h} hr`, vi: `${h} giờ` })}
-        </span>
-      ))}
-    </div>
-  );
-};

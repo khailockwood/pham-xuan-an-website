@@ -45,13 +45,13 @@ surname. A voice has a `short` (homepage), a `subject` (Interviews page), a
 
 Grouped by voice with each group's `relation`. Display titles read
 "<speaker>, interviewed by <interviewer>, part n"; slugs are unchanged. Each
-recording has a **passage strip** (`PassageStrip.tsx`) on one shared time
-scale (`SHARED_SCALE`, the longest indexed recording rounded up to the hour),
-split into passages linking to `segmentHref`. Filled pine marks every
-non-administrative passage of Ẩn's own recordings, and in other voices the
-passages whose title names him (`/\bAn\b|Ẩn/`). Hover or focus names the
-passage and timecode in the line below. Unindexed recordings say so in a
-sentence. **Search covers what is said**: names, titles and each passage's
+recording has a **passage list** (`PassageList.tsx`, owner, December 2026): its
+index as a table of contents, timecode and archival title in recording order,
+each linking to `segmentHref`. The first four show and a button opens the rest.
+Every passage is set alike: no passage is marked as being about Ẩn (the
+passage strip that did this was removed from this page). While a search is
+active, a recording shows its matching passages instead. Unindexed recordings
+say so in a sentence. **Search covers what is said**: names, titles and each passage's
 partial transcript, synopsis and keywords from `public/ohms-search.json`,
 fetched on the first keystroke (`lib/passage-search.ts`). Matching ignores case
 and diacritics; each hit links to its moment.
