@@ -1,5 +1,12 @@
 import type { Bilingual } from "@/contexts/LanguageContext";
 
+/** Under "Both sides, in the recordings": where the passages come from. */
+export const sidePassagesNote: Bilingual = {
+  en: "Passages from the interviews' own indexes, grouped by the project.",
+  // TODO: verify VI
+  vi: "Các đoạn lấy từ chỉ mục của chính các cuộc phỏng vấn, do dự án sắp xếp theo nhóm.",
+};
+
 export const bioIntro: Bilingual = {
   en: "During the Vietnam War, Phạm Xuân Ẩn (1927–2006) worked as a journalist for US and international news agencies in South Vietnam, including Reuters and Time magazine. After the war ended in 1975, Ẩn’s friends and colleagues were stunned to learn that he had been spying for North Vietnam throughout the conflict.",
   vi: "Trong Chiến tranh Việt Nam, Phạm Xuân Ẩn (1927–2006) làm việc với vai trò nhà báo cho các hãng tin Mỹ và quốc tế tại miền Nam Việt Nam, bao gồm Reuters và tạp chí TIME. Sau khi chiến tranh kết thúc vào năm 1975, bạn bè và đồng nghiệp của ông đã vô cùng kinh ngạc khi biết rằng ông là một nhà tình báo của miền Bắc trong suốt cuộc xung đột.",

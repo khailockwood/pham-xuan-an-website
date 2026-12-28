@@ -6,15 +6,10 @@ import { zoteroSources, type ZoteroSource } from "./sources.generated";
 export const bibliographyTitle: Bilingual = { en: "Bibliography", vi: "Thư mục" };
 
 export const bibliographyDek: Bilingual = {
-  en: "Sources about and relating to Phạm Xuân Ẩn.",
-  vi: "Các nguồn thông tin và liên quan đến Phạm Xuân Ẩn.",
-};
-
-export const bibliographyNote: Bilingual = {
-  en: "The Dartmouth Digital History Initiative and Fulbright teams are compiling the bibliography in English and Vietnamese.",
+  en: "Books, articles and other writing about Phạm Xuân Ẩn, being compiled in English and Vietnamese by the Dartmouth Digital History Initiative and Fulbright.",
   // TODO: verify VI
-  vi: "Nhóm Sáng kiến Lịch sử Số Dartmouth và nhóm Fulbright đang biên soạn thư mục bằng tiếng Anh và tiếng Việt.",
-}
+  vi: "Sách, bài báo và các tư liệu viết khác về Phạm Xuân Ẩn, đang được Sáng kiến Lịch sử Số Dartmouth và Fulbright biên soạn bằng tiếng Anh và tiếng Việt.",
+};
 
 /* One record per source. The two books written up first are kept by hand
    below, with their Vietnamese; every other record is generated from the

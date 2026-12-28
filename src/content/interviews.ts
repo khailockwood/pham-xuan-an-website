@@ -38,6 +38,13 @@ export const mediaMissingLine: Bilingual = {
   vi: "Tệp âm thanh của bản ghi này hiện chưa truy cập được.",
 };
 
+/** For a recording whose OHMS export carries no transcript yet. */
+export const noTranscriptLine: Bilingual = {
+  en: "This recording has no transcript yet. We are working on one.",
+  // TODO: verify VI
+  vi: "Bản ghi này chưa có bản chép lời. Chúng tôi đang thực hiện.",
+};
+
 /** The name as the site prints it. The exports spell it without diacritics. */
 export const AN = "Phạm Xuân Ẩn";
 

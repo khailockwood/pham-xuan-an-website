@@ -24,6 +24,8 @@ export type OhmsIndexSegment = {
 export type OhmsIndexEntry = {
   /** The export's OHMS record id, e.g. "interview36980". */
   id: string;
+  /** True when the export carries a transcript (WebVTT or the older field). */
+  transcript: boolean;
   segmentCount: number;
   segments: OhmsIndexSegment[];
 };
@@ -31,6 +33,7 @@ export type OhmsIndexEntry = {
 export const ohmsIndex: Record<string, OhmsIndexEntry> = {
   "/ohms/interview36980.xml": {
     id: "interview36980",
+    transcript: true,
     segmentCount: 10,
     segments: [
       { time: 0, title: "The Rivalry Between Ngô Đình Nhu and Ngô Đình Cẩn", titleAlt: "" },
@@ -47,6 +50,7 @@ export const ohmsIndex: Record<string, OhmsIndexEntry> = {
   },
   "/ohms/interview36981.xml": {
     id: "interview36981",
+    transcript: true,
     segmentCount: 8,
     segments: [
       { time: 0, title: "Greetings and Light Conversations", titleAlt: "" },
@@ -61,6 +65,7 @@ export const ohmsIndex: Record<string, OhmsIndexEntry> = {
   },
   "/ohms/interview36982.xml": {
     id: "interview36982",
+    transcript: true,
     segmentCount: 11,
     segments: [
       { time: 1, title: "Start of discussion, literature and general reflections on the war", titleAlt: "" },
@@ -78,6 +83,7 @@ export const ohmsIndex: Record<string, OhmsIndexEntry> = {
   },
   "/ohms/interview41608.xml": {
     id: "interview41608",
+    transcript: true,
     segmentCount: 0,
     segments: [
 
@@ -85,6 +91,7 @@ export const ohmsIndex: Record<string, OhmsIndexEntry> = {
   },
   "/ohms/interview41609.xml": {
     id: "interview41609",
+    transcript: true,
     segmentCount: 0,
     segments: [
 
@@ -92,6 +99,7 @@ export const ohmsIndex: Record<string, OhmsIndexEntry> = {
   },
   "/ohms/interview41646.xml": {
     id: "interview41646",
+    transcript: true,
     segmentCount: 13,
     segments: [
       { time: 0, title: "Introduction", titleAlt: "" },
@@ -111,6 +119,7 @@ export const ohmsIndex: Record<string, OhmsIndexEntry> = {
   },
   "/ohms/interview42105.xml": {
     id: "interview42105",
+    transcript: true,
     segmentCount: 10,
     segments: [
       { time: 0, title: "Arrival in Vietnam", titleAlt: "" },
@@ -127,6 +136,7 @@ export const ohmsIndex: Record<string, OhmsIndexEntry> = {
   },
   "/ohms/interview42197.xml": {
     id: "interview42197",
+    transcript: true,
     segmentCount: 7,
     segments: [
       { time: 0, title: "Decision to Report Highway 1", titleAlt: "" },
@@ -140,6 +150,7 @@ export const ohmsIndex: Record<string, OhmsIndexEntry> = {
   },
   "/ohms/interview42211.xml": {
     id: "interview42211",
+    transcript: true,
     segmentCount: 20,
     segments: [
       { time: 0, title: "Dartmouth Mentorship and Returning from Cambodian Captivity", titleAlt: "" },
@@ -166,6 +177,7 @@ export const ohmsIndex: Record<string, OhmsIndexEntry> = {
   },
   "/ohms/interview42374.xml": {
     id: "interview42374",
+    transcript: true,
     segmentCount: 17,
     segments: [
       { time: 0, title: "Introduction and Early Life", titleAlt: "" },
@@ -189,6 +201,7 @@ export const ohmsIndex: Record<string, OhmsIndexEntry> = {
   },
   "/ohms/interview42707.xml": {
     id: "interview42707",
+    transcript: true,
     segmentCount: 17,
     segments: [
       { time: 0, title: "Introduction", titleAlt: "" },

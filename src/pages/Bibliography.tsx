@@ -6,7 +6,6 @@ import { usePageTitle } from "@/hooks/use-page-title";
 import {
   afterDeath,
   bibliographyDek,
-  bibliographyNote,
   bibliographyTitle,
   sources,
   type Source,
@@ -83,7 +82,6 @@ const Bibliography = () => {
     <div className="container py-section lg:py-section-lg">
       <h1 className="font-display text-title">{t(bibliographyTitle)}</h1>
       <p className="prose-measure mt-5 font-display text-lead text-ink-soft">{t(bibliographyDek)}</p>
-      <p className="prose-measure mt-5 text-ink-soft">{t(bibliographyNote)}</p>
 
 
       {/* ---------- Filters ---------- */}

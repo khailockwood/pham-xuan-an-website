@@ -12,10 +12,11 @@ import {
   recordedOn,
   voiceNotes,
   mediaMissingLine,
+  noTranscriptLine,
 } from "@/content/interviews";
 import { citeLinkNote } from "@/content/project";
 import { noIndexLine, passagesOf, timecode } from "@/content/passages";
-import { parseSegmentHash } from "@/lib/ohms-highlights";
+import { hasTranscript, parseSegmentHash } from "@/lib/ohms-highlights";
 import { ui } from "@/content/site";
 import OhmsViewer from "@/components/OhmsViewer";
 import { PassageStrip } from "@/components/PassageStrip";
@@ -134,6 +135,10 @@ const InterviewDetail = () => {
       {/* The audio is gone from its host, but the viewer still carries the
           export's transcript and index, so it stays, with this said above it. */}
       {iv.mediaMissing && <p className="prose-measure mt-stack text-ink-soft">{t(mediaMissingLine)}</p>}
+
+      {/* Transcripts count as published wherever the export carries one; where
+          it does not, the reader is told before reaching the viewer. */}
+      {!hasTranscript(iv) && <p className="prose-measure mt-stack text-ink-soft">{t(noTranscriptLine)}</p>}
 
       {viewerUrl ? (
         /* The OHMS Viewer lays out media + index side by side only above about
