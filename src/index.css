@@ -149,6 +149,24 @@ never warm.
 }
 
 @layer components {
+  /* The one filled action on a light ground: solid pine, square, colour change
+     on hover. Every primary button and button-styled link uses this. */
+  .btn-pine {
+    @apply inline-flex items-center bg-pine px-6 py-3 text-body font-medium text-paper transition-colors hover:bg-pine-deep;
+  }
+
+  /* A link worth following on its own line: pine over a pine rule. */
+  .link-pine {
+    @apply inline-flex border-b border-pine pb-0.5 text-body text-pine transition-colors hover:text-pine-deep;
+  }
+
+  /* A citation set off from the prose by the control rule. */
+  .cite-block {
+    @apply border-l border-strong pl-5 text-ink;
+  }
+}
+
+@layer components {
   /* Skeleton blocks for loading states (the page fallback, the OHMS frame).
      A flat recessed fill with no shimmer: loading is stated, not performed. */
   .skeleton-block {

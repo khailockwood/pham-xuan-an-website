@@ -137,7 +137,7 @@ const Index = () => {
               </div>
               <Link
                 to="/interviews"
-                className="inline-flex rounded-sm bg-pine px-6 py-3 text-body font-medium text-paper transition-colors hover:bg-pine-deep"
+                className="btn-pine"
               >
                 {t({ en: "Listen to the interviews", vi: "Nghe các cuộc phỏng vấn" })}
               </Link>
@@ -145,7 +145,7 @@ const Index = () => {
             <ul className="mt-6">
               {[...ownWords, ...knewHim].map((v) => (
                 <li key={v.name}>
-                  <Link to={voiceHref(v)} className="group block border-t border-ink/[0.14] py-3.5">
+                  <Link to={voiceHref(v)} className="group block border-t border-border py-3.5">
                     <span className="block font-display text-lead leading-snug transition-colors group-hover:text-pine">
                       {v.withAn ? t({ en: `Ẩn, with ${v.name}`, vi: `Ông Ẩn, với ${v.name}` }) : v.name}
                     </span>
@@ -170,7 +170,7 @@ const Index = () => {
               </div>
               <Link
                 to="/bibliography"
-                className="inline-flex rounded-sm bg-pine px-6 py-3 text-body font-medium text-paper transition-colors hover:bg-pine-deep"
+                className="btn-pine"
               >
                 {t({ en: "Read the bibliography", vi: "Đọc thư mục" })}
               </Link>
@@ -178,7 +178,7 @@ const Index = () => {
             <ul className="mt-6">
               {sourcesByYear.slice(0, SHOWN_SOURCES).map((s) => (
                 <li key={s.slug}>
-                  <Link to={`/bibliography/${s.slug}`} className="group block border-t border-ink/[0.14] py-3.5">
+                  <Link to={`/bibliography/${s.slug}`} className="group block border-t border-border py-3.5">
                     <cite lang={s.lang} className="block font-display text-lead leading-snug transition-colors group-hover:text-pine">
                       {s.title}
                     </cite>
@@ -190,7 +190,7 @@ const Index = () => {
               ))}
             </ul>
             {sources.length > SHOWN_SOURCES && (
-              <p className="border-t border-ink/[0.14] pt-3.5 text-label text-ink-muted">
+              <p className="border-t border-border pt-3.5 text-label text-ink-muted">
                 {t({
                   en: `And ${sources.length - SHOWN_SOURCES} more in the bibliography`,
                   // TODO: verify VI
@@ -209,7 +209,7 @@ const Index = () => {
         </h2>
         <div className="prose-measure space-y-5 text-ink-soft">
           <p>{t(citeNote)}</p>
-          <p className="border-l border-strong pl-5 font-display text-lead text-ink">{t(cite)}</p>
+          <p className="cite-block font-display text-lead">{t(cite)}</p>
           <p>{t(citeLinkNote)}</p>
         </div>
       </section>

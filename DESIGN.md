@@ -203,10 +203,7 @@ The masthead is sticky at 64px, rising to 68px at `md`. Primary navigation shows
 
 ## Elevation & Depth
 
-The system is flat. Depth comes from tonal bands (paper against recessed grey against pine-deep) and hairline rules, not shadows. The single shadow in use appears on the sticky masthead once the page has scrolled, separating it from the content passing beneath. The one gradient is functional: a scrim over footage and photographs, so paper-white type over them keeps its contrast. On the hero footage it is a light pine-deep tint (35%) under a neutral ink gradient. The green is a trace, and the ink does the legibility work.
-
-### Shadow Vocabulary
-- **Masthead lift** (`box-shadow: 0 1px 0 hsl(var(--pine-deep)), 0 6px 20px -12px rgba(0,0,0,0.5)`): only on the scrolled masthead.
+The system is flat. Depth comes from tonal bands (paper against recessed grey against pine-deep) and hairline rules, never shadows: the sticky masthead is a pine-deep band that separates itself from the paper passing beneath. The one gradient is functional: a scrim over footage and photographs, so paper-white type over them keeps its contrast. On the hero footage it is a light pine-deep tint (35%) under a neutral ink gradient. The green is a trace, and the ink does the legibility work.
 
 ### Named Rules
 **The Flat Room Rule.** Surfaces never lift. Interaction is shown by colour (a title turns pine, a short list row fills with recessed grey), never by shadow, translation or scale.
@@ -234,7 +231,7 @@ Quiet and exact: sharp edges, hairline rules, colour shifts in place of motion, 
 - **Focus:** the global two-layer focus ring.
 
 ### Navigation
-- **Masthead:** a solid pine-deep band. The site name sits left in the serif; nav links in the label rank are 70% paper, full paper on hover, and full paper with a pine-pale underline when active. A shadow appears only after scroll. Below `xl` it becomes a menu button and a full-width pine-deep drawer.
+- **Masthead:** a solid pine-deep band. The site name sits left in the serif; nav links in the label rank are 70% paper, full paper on hover, and full paper with a pine-pale underline when active. Below `xl` it becomes a menu button and a full-width pine-deep drawer.
 - **Language toggle:** a bordered pair of mono micro buttons (EN / VI). The active language is filled (paper with pine-deep text on dark grounds, ink with paper text on light) and announced with `aria-pressed`.
 - **Footer:** a pine-deep band with no rule above it. Three columns (name, explore, cite this archive), section labels in pine-pale, the citation format printed in full, and links to Privacy and Terms of use in the bottom row.
 

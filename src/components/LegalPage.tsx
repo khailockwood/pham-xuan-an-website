@@ -33,7 +33,7 @@ export const LegalPage = ({
           </section>
         ))}
       </div>
-      <Link to="/contact" className="mt-9 inline-flex border-b border-pine pb-0.5 text-label text-pine hover:text-pine-deep">
+      <Link to="/contact" className="link-pine mt-9">
         {t({ en: "Contact the project", vi: "Liên hệ với dự án" })}
       </Link>
     </article>

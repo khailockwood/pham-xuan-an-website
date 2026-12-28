@@ -168,7 +168,7 @@ const InterviewDetail = () => {
           {t({ en: "Cite this recording", vi: "Trích dẫn bản ghi này" })}
         </h2>
         <div className="prose-measure space-y-5 text-ink-soft">
-          <p className="select-all border-l border-strong pl-5 font-display text-lead text-ink">{citationFor(iv, lang)}</p>
+          <p className="cite-block select-all font-display text-lead">{citationFor(iv, lang)}</p>
           <p>{t(citeLinkNote)}</p>
         </div>
       </section>

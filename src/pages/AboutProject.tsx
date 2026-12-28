@@ -156,7 +156,7 @@ const AboutProject = () => {
           <p>{t(presentation)}</p>
           <Link
             to="/interviews"
-            className="inline-flex border-b border-pine pb-0.5 text-label text-pine"
+            className="link-pine"
           >
             {t({ en: "Browse the interviews", vi: "Duyệt các cuộc phỏng vấn" })}
           </Link>
@@ -260,7 +260,7 @@ const AboutProject = () => {
             <p className="prose-measure mt-4 text-body text-ink-soft">{t(teamNote)}</p>
             <Link
               to="/contact"
-              className="mt-6 inline-flex border-b border-pine pb-0.5 text-label text-pine"
+              className="link-pine mt-6"
             >
               {t({ en: "Get in touch", vi: "Liên hệ" })}
             </Link>
@@ -271,7 +271,7 @@ const AboutProject = () => {
               {t({ en: "How to cite", vi: "Cách trích dẫn" })}
             </h2>
             <p className="prose-measure mt-4 text-body text-ink-soft">{t(citeNote)}</p>
-            <p className="prose-measure mt-6 border-l border-strong pl-5 font-display text-lead text-ink">{t(cite)}</p>
+            <p className="cite-block prose-measure mt-6 font-display text-lead">{t(cite)}</p>
           </div>
         </div>
       </section>

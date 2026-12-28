@@ -216,7 +216,7 @@ const Bibliography = () => {
         ))
       )}
 
-      <Link to="/interviews" className="mt-10 inline-flex border-b border-pine pb-0.5 text-body text-pine hover:text-pine-deep">
+      <Link to="/interviews" className="link-pine mt-10">
         {t({ en: "Go to the interviews", vi: "Đến phần phỏng vấn" })}
       </Link>
     </div>
